@@ -1082,7 +1082,7 @@ def start_http_server(http_port: int = HTTP_PORT, ws_port: int = WS_PORT) -> soc
                 body = json.dumps({
                     "ok": True,
                     "app": "Mini-Sumo-3D-Lab",
-                    "version": "3.2.0",
+                    "version": "3.3.0",
                     "http_port": http_port,
                     "ws_port": ws_port,
                     "sys_hw": SYS_HW,

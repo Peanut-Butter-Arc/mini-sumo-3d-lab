@@ -72,9 +72,10 @@ if ($LASTEXITCODE -ne 0) { throw "pyinstaller failed" }
 
 # Also bundle firmware & KiCad renders inside extras/
 $AppOut = Join-Path $PyDist "MiniSumo3DLab"
-New-Item -ItemType Directory -Force -Path (Join-Path $AppOut "extras\firmware_sumo_esp32_c3"), (Join-Path $AppOut "extras\pcb_kicad_renders") | Out-Null
+New-Item -ItemType Directory -Force -Path (Join-Path $AppOut "extras\firmware_sumo_esp32_c3"), (Join-Path $AppOut "extras\pcb_kicad_renders"), (Join-Path $AppOut "extras\pcb_v2_kicad_renders") | Out-Null
 Copy-Item -Recurse -Force (Join-Path $Root "firmware\sumo_esp32_c3\*") (Join-Path $AppOut "extras\firmware_sumo_esp32_c3")
 Copy-Item -Recurse -Force (Join-Path $Root "pcb\kicad_renders\*") (Join-Path $AppOut "extras\pcb_kicad_renders")
+Copy-Item -Recurse -Force (Join-Path $Root "pcb_v2\kicad_renders\*") (Join-Path $AppOut "extras\pcb_v2_kicad_renders")
 Copy-Item -Force (Join-Path $Root "sim\REPORTE_SIMULACION_Y_FALLOS.md") (Join-Path $AppOut "extras\")
 
 Write-Host "[4/5] Compressing standalone payload.zip..."
@@ -84,8 +85,8 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($AppOut, $PayloadZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 Write-Host ("Payload ZIP size: {0:N2} MB" -f ((Get-Item $PayloadZip).Length / 1MB))
 
-Write-Host "[5/5] Compiling Mini-Sumo-3D-Lab-Setup-v3.2.0.exe..."
-$SetupExe = Join-Path $DistDir "Mini-Sumo-3D-Lab-Setup-v3.2.0.exe"
+Write-Host "[5/5] Compiling Mini-Sumo-3D-Lab-Setup-v3.3.0.exe..."
+$SetupExe = Join-Path $DistDir "Mini-Sumo-3D-Lab-Setup-v3.3.0.exe"
 if (Test-Path $SetupExe) { Remove-Item -Force $SetupExe }
 
 & $Csc /target:winexe /platform:x64 /optimize+ `
