@@ -2,15 +2,31 @@ import * as THREE from "./vendor/three.module.min.js";
 import { OrbitControls } from "./vendor/OrbitControls.js";
 import { GLTFLoader } from "./vendor/GLTFLoader.js";
 
-// ── RENDERER CON ACES FILMIC TONE MAPPING ────────────────────────────────
+// ── RENDERER CON ACES FILMIC TONE MAPPING + GPU DEDICADA HIGH-PERF ───────
 const container = document.getElementById("canvas-container");
-const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: false });
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  preserveDrawingBuffer: false,
+  powerPreference: "high-performance",
+});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.18;
 container.appendChild(renderer.domElement);
+
+// Detectar GPU WebGL real (NVIDIA RTX / AMD / Intel) para mostrar rendimiento
+let activeGpuLabel = "WebGL";
+try {
+  const gl = renderer.getContext();
+  const ext = gl.getExtension("WEBGL_debug_renderer_info");
+  if (ext) {
+    const raw = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || "");
+    const m = raw.match(/(RTX\s*\d+\s*\w*|GTX\s*\d+\s*\w*|RX\s*\d+\s*\w*|Radeon\(TM\)\s*\w+|Radeon\s+\w+|Intel\(R\)\s*[^,)]+|SwiftShader)/i);
+    activeGpuLabel = m ? m[0].replace(/\(TM\)|\(R\)/gi, "").replace(/\s+/g, " ").trim() : raw.slice(0, 18);
+  }
+} catch (_) {}
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0c1118);
@@ -268,7 +284,7 @@ function renderCardPortrait(arch) {
   if (!sp || !bodyCache[arch]) return;
   const W = 280, H = 176;
   if (!portraitRenderer) {
-    portraitRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    portraitRenderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true, powerPreference: "high-performance" });
     portraitRenderer.setSize(W, H);
     portraitRenderer.toneMapping = THREE.ACESFilmicToneMapping;
     portraitRenderer.toneMappingExposure = 1.25;
@@ -700,7 +716,8 @@ function sendMsg(obj) {
 }
 
 function connectWS() {
-  ws = new WebSocket("ws://127.0.0.1:8766");
+  const wsPort = new URLSearchParams(window.location.search).get("ws") || "8766";
+  ws = new WebSocket(`ws://127.0.0.1:${wsPort}`);
   ws.onopen = () => { wsPill.textContent = "Conectado · MuJoCo"; wsPill.className = "pill good"; };
   ws.onclose = () => { wsPill.textContent = "Reconectando…"; wsPill.className = "pill warn"; setTimeout(connectWS, 1500); };
   ws.onmessage = (ev) => {
@@ -709,6 +726,13 @@ function connectWS() {
       catalog = msg;
       localCfg.p1 = { ...msg.initial.p1 };
       localCfg.p2 = { ...msg.initial.p2 };
+      if (msg.sys_hw) {
+        const hwEl = document.getElementById("gpu-pill");
+        if (hwEl) {
+          hwEl.textContent = `${activeGpuLabel}`;
+          hwEl.title = `CPU: ${msg.sys_hw.cpu} (${msg.sys_hw.threads}T) · RAM: ${msg.sys_hw.ram_gb} GB · GPU WebGL: ${activeGpuLabel}`;
+        }
+      }
       if (msg.mode) document.getElementById("mode-select").value = msg.mode;
       if (msg.sim_speed) {
         document.querySelectorAll(".spd-btn").forEach((x) => {
@@ -1200,11 +1224,22 @@ onResize();
 
 let prevAnimT = performance.now();
 let lastXboxSendMs = 0;
+let fpsFrames = 0;
+let fpsLastMs = performance.now();
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now();
   const dt = Math.min(0.05, (now - prevAnimT) * 0.001);
   prevAnimT = now;
+
+  fpsFrames++;
+  if (now - fpsLastMs >= 750) {
+    const fps = Math.round((fpsFrames * 1000) / (now - fpsLastMs));
+    const gp = document.getElementById("gpu-pill");
+    if (gp) gp.textContent = `${activeGpuLabel} · ${fps} FPS`;
+    fpsFrames = 0;
+    fpsLastMs = now;
+  }
 
   // Poll real Xbox controllers at 60 FPS, stream commands at ~25 Hz
   const xb = pollXboxGamepads();
