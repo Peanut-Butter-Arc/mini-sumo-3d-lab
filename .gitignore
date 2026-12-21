@@ -22,5 +22,6 @@ fp-info-cache
 dist/
 *.zip
 !pcb/sumo_4wd_v1_gerbers.zip
+MUJOCO_LOG.TXT
 .DS_Store
 Thumbs.db
