@@ -23,7 +23,10 @@ import http.server
 import json
 import math
 import mimetypes
+import os
+import platform
 import socketserver
+import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -35,9 +38,50 @@ import websockets
 
 from hardware_bridge import HAS_PYSERIAL, HardwareBridge, list_serial_ports
 
-APP_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False) and hasattr(sys, "_MEIPASS"):
+    APP_DIR = Path(sys._MEIPASS)
+else:
+    APP_DIR = Path(__file__).resolve().parent
 HTTP_PORT = 8765
 WS_PORT = 8766
+
+
+def detect_system_hw() -> dict:
+    cpu = platform.processor() or os.environ.get("PROCESSOR_IDENTIFIER", "CPU x64")
+    threads = os.cpu_count() or 1
+    ram_gb = 0.0
+    gpu = ""
+    if sys.platform == "win32":
+        try:
+            import winreg
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+                cpu = str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
+        except Exception:
+            pass
+        try:
+            import ctypes
+            class MEMORYSTATUSEX(ctypes.Structure):
+                _fields_ = [
+                    ("dwLength", ctypes.c_ulong),
+                    ("dwMemoryLoad", ctypes.c_ulong),
+                    ("ullTotalPhys", ctypes.c_ulonglong),
+                    ("ullAvailPhys", ctypes.c_ulonglong),
+                    ("ullTotalPageFile", ctypes.c_ulonglong),
+                    ("ullAvailPageFile", ctypes.c_ulonglong),
+                    ("ullTotalVirtual", ctypes.c_ulonglong),
+                    ("ullAvailVirtual", ctypes.c_ulonglong),
+                    ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+                ]
+            ms = MEMORYSTATUSEX()
+            ms.dwLength = ctypes.sizeof(ms)
+            if ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(ms)):
+                ram_gb = round(ms.ullTotalPhys / (1024 ** 3), 1)
+        except Exception:
+            pass
+    return {"cpu": cpu, "threads": threads, "ram_gb": ram_gb, "gpu": gpu}
+
+
+SYS_HW = detect_system_hw()
 
 V1_META = json.loads((APP_DIR / "assets" / "v1_physics.json").read_text(encoding="utf-8"))
 V1_COL_DIR = str((APP_DIR / "assets" / "v1_col").resolve()).replace("\\", "/")
@@ -855,13 +899,31 @@ class SumoSimEngine:
         }
 
 
-def start_http_server() -> None:
+def start_http_server(http_port: int = HTTP_PORT, ws_port: int = WS_PORT) -> socketserver.TCPServer:
     class QuietServer(socketserver.TCPServer):
         allow_reuse_address = True
 
     class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
         def __init__(self, *a, **kw):
             super().__init__(*a, directory=str(APP_DIR), **kw)
+
+        def do_GET(self):
+            if self.path.split("?")[0] == "/health":
+                body = json.dumps({
+                    "ok": True,
+                    "app": "Mini-Sumo-3D-Lab",
+                    "version": "3.2.0",
+                    "http_port": http_port,
+                    "ws_port": ws_port,
+                    "sys_hw": SYS_HW,
+                }).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            super().do_GET()
 
         def end_headers(self):
             self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
@@ -872,19 +934,29 @@ def start_http_server() -> None:
         def log_message(self, *a):
             return
 
-    with QuietServer(("127.0.0.1", HTTP_PORT), NoCacheHandler) as httpd:
-        httpd.serve_forever()
+    httpd = QuietServer(("127.0.0.1", http_port), NoCacheHandler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd
 
 
-async def main() -> None:
+async def main(http_port: int = HTTP_PORT, ws_port: int = WS_PORT, stop_event: threading.Event | None = None) -> None:
+    global HTTP_PORT, WS_PORT
+    HTTP_PORT, WS_PORT = http_port, ws_port
     engine = SumoSimEngine()
     hw = HardwareBridge()
-    t_http = threading.Thread(target=start_http_server, daemon=True)
-    t_http.start()
-    print(f"Simulador Mini-Sumo 3D listo -> http://127.0.0.1:{HTTP_PORT}  (WS :{WS_PORT})")
-    print(f"Puente Hardware Local -> pyserial={'OK' if HAS_PYSERIAL else 'NO (solo Wi-Fi AP)'}")
+    httpd = start_http_server(http_port, ws_port)
+    print(f"Simulador Mini-Sumo 3D listo -> http://127.0.0.1:{http_port}  (WS :{ws_port})")
+    print(f"Hardware Local PC -> {SYS_HW['cpu']} ({SYS_HW['threads']}T) | {SYS_HW['ram_gb']} GB RAM")
+    print(f"Puente ESP32-C3 -> pyserial={'OK' if HAS_PYSERIAL else 'NO (solo Wi-Fi AP)'}")
 
     clients: set = set()
+    idle_since: list[float | None] = [time.time()]
+    _client_tracker = getattr(main, "state", None)
+    if _client_tracker is None:
+        main.state = {"ws_clients": 0, "idle_since": time.time()}
+    else:
+        main.state["ws_clients"] = 0
+        main.state["idle_since"] = time.time()
 
     async def broadcast(payload_dict: dict) -> None:
         payload = json.dumps(payload_dict)
@@ -899,6 +971,9 @@ async def main() -> None:
 
     async def ws_handler(ws):
         clients.add(ws)
+        idle_since[0] = None
+        main.state["ws_clients"] = len(clients)
+        main.state["idle_since"] = None
         try:
             await ws.send(json.dumps({
                 "type": "catalog",
@@ -913,6 +988,7 @@ async def main() -> None:
                 "sim_speed": engine.sim_speed,
                 "hw": hw.snapshot(),
                 "serial_ports": list_serial_ports(),
+                "sys_hw": SYS_HW,
             }))
             async for raw in ws:
                 try:
@@ -996,9 +1072,14 @@ async def main() -> None:
             pass
         finally:
             clients.discard(ws)
+            main.state["ws_clients"] = len(clients)
+            if not clients:
+                now_i = time.time()
+                idle_since[0] = now_i
+                main.state["idle_since"] = now_i
 
     async def sim_loop():
-        while True:
+        while not (stop_event and stop_event.is_set()):
             t0 = time.perf_counter()
             if clients:
                 state = engine.step_frame(0.025)
@@ -1008,10 +1089,12 @@ async def main() -> None:
             await asyncio.sleep(max(0.004, 0.025 - dt))
 
     try:
-        async with websockets.serve(ws_handler, "127.0.0.1", WS_PORT, ping_interval=20, ping_timeout=30):
+        async with websockets.serve(ws_handler, "127.0.0.1", ws_port, ping_interval=20, ping_timeout=30):
             await sim_loop()
     finally:
         hw.disconnect()
+        httpd.shutdown()
+        httpd.server_close()
 
 
 if __name__ == "__main__":
