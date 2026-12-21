@@ -1,0 +1,16 @@
+Designador,Componente,Cantidad,Notas
+U1,ESP32-C3 SuperMini + 2x header hembra 1x8 2.54mm,1,Socket desmontable
+"U2, U3",Modulos TB6612FNG + 4x header hembra 1x8 2.54mm,2 modulos,Socket desmontable (17.78mm)
+J_LM_*,Regulador grande LM2596 + headers 1x2 2.54mm (opcional),4x 1x2,Instalar SOLO UN regulador
+J_MP_*,Regulador mini MP1584EN + headers 1x2 2.54mm (opcional),4x 1x2,Instalar SOLO UN regulador
+J_M360_*,Regulador Mini-360 + 4 pines individuales (opcional),4 pines,Instalar SOLO UN regulador
+J_BAT,Bornera tornillo 2 pines paso 5.08 mm,1,Entrada LiPo 2S (7.4V)
+J_SW,Interruptor general + header 1x2 2.54 mm,1,Corte BAT+
+J_5V_EN,Header macho 1x2 2.54 mm + jumper cap,1,Cerrar SOLO tras ajustar buck a 5.00V
+"C_BULK1, C_BULK2",Capacitor electrolitico 470uF-1000uF >=16V (D10mm P5mm),2,Anti-reinicio ESP32
+"J_M_FL,RL,FR,RR",Headers macho/hembra 1x2 2.54 mm,4,4 motores TT amarillos
+"J_I2C1, J_I2C2","Headers 1x4 2.54 mm (3V3, GND, SDA, SCL)",2,VL53L0X / OLED / MPU6050
+"J_SENS_L, J_SENS_R","Headers 1x3 2.54 mm (3V3, GND, SIG)",2,Sensores piso/linea dohyo
+J_SERVO,"Header macho 1x3 2.54 mm (5V, GND, PWM)",1,Servo / actuador
+J_RC_AUX1,"Header macho 1x3 2.54 mm (5V, GND, RX)",1,Receptor RC iBUS/PPM o UART
+J_STBY,"Header macho 1x2 2.54 mm (TB_STBY, GND)",1,Kill-switch opcional (puentear=APAGAR)
