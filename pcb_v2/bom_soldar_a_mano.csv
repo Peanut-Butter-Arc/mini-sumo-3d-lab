@@ -1,0 +1,24 @@
+Ref,Componente,Cara,Notas
+U2,TB6612FNG_Module,Top,THT 2.54mm / soldar a mano
+U1,ESP32-C3_SuperMini,Top,THT 2.54mm / soldar a mano
+U3,TB6612FNG_Module,Top,THT 2.54mm / soldar a mano
+J_I2C1,I2C_1,Top,THT 2.54mm / soldar a mano
+J_SERVO,SERVO,Top,THT 2.54mm / soldar a mano
+J_I2C2,I2C_2,Top,THT 2.54mm / soldar a mano
+J_RC_AUX1,RC_AUX1,Top,THT 2.54mm / soldar a mano
+J_M_FL,MOTOR_FL,Top,THT 2.54mm / soldar a mano
+J_M_RL,MOTOR_RL,Top,THT 2.54mm / soldar a mano
+J_SENS_L,SENS_L,Top,THT 2.54mm / soldar a mano
+J_STBY,KILL_SW,Top,THT 2.54mm / soldar a mano
+J_BAT,2S_LiPo_5.08mm,Top,THT 2.54mm / soldar a mano
+J_SW,PWR_SW,Top,THT 2.54mm / soldar a mano
+J_5V_EN,5V_CAL_JUMPER,Top,THT 2.54mm / soldar a mano
+J_M_FR,MOTOR_FR,Top,THT 2.54mm / soldar a mano
+J_M_RR,MOTOR_RR,Top,THT 2.54mm / soldar a mano
+J_SENS_R,SENS_R,Top,THT 2.54mm / soldar a mano
+J_MP_OUTP,MP1584_M360_OUT+,Bottom,THT 2.54mm / soldar a mano
+J_MP_OUTN,MP1584_M360_OUT-,Bottom,THT 2.54mm / soldar a mano
+J_MP_INP,MP1584_M360_IN+,Bottom,THT 2.54mm / soldar a mano
+J_MP_INN,MP1584_M360_IN-,Bottom,THT 2.54mm / soldar a mano
+C_BULK1,470-1000uF,Bottom,THT 2.54mm / soldar a mano
+C_BULK2,470-1000uF,Bottom,THT 2.54mm / soldar a mano

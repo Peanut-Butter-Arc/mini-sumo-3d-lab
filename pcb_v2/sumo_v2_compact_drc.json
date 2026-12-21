@@ -1,0 +1,862 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-21T12:24:20",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.8",
+    "schematic_parity": [],
+    "source": "sumo_v2_compact.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H1",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 3.5
+                    },
+                    "uuid": "c2bf084d-df3a-5de1-9cdc-182953ae98a3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H2",
+                    "pos": {
+                        "x": 90.5,
+                        "y": 3.5
+                    },
+                    "uuid": "83011e87-9451-51af-a3d9-0c5cfba67e12"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H3",
+                    "pos": {
+                        "x": 3.5,
+                        "y": 32.5
+                    },
+                    "uuid": "def47811-ab81-5033-81c6-17c129e22674"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'MountingHole_3.2mm_M3' does not match copy in library 'MountingHole'",
+            "items": [
+                {
+                    "description": "Footprint H4",
+                    "pos": {
+                        "x": 90.5,
+                        "y": 32.5
+                    },
+                    "uuid": "fd05c38d-2561-562b-8b56-4302b8103a6f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Custom'",
+            "items": [
+                {
+                    "description": "Footprint U2",
+                    "pos": {
+                        "x": 8.89,
+                        "y": 5.08
+                    },
+                    "uuid": "d2602f0d-59b2-5d1c-9f31-5dd8cb798994"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Custom'",
+            "items": [
+                {
+                    "description": "Footprint U1",
+                    "pos": {
+                        "x": 39.37,
+                        "y": 5.08
+                    },
+                    "uuid": "cad8a003-fb3a-5392-8f2c-82d671c0bfb5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "The current configuration does not include the footprint library 'Custom'",
+            "items": [
+                {
+                    "description": "Footprint U3",
+                    "pos": {
+                        "x": 67.31,
+                        "y": 5.08
+                    },
+                    "uuid": "b7f2fa03-6835-56ac-8c1d-5c85e9d497d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_I2C1",
+                    "pos": {
+                        "x": 33.02,
+                        "y": 5.08
+                    },
+                    "uuid": "0696ecf5-ab11-52ea-93a9-1cb1b417642b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_SERVO",
+                    "pos": {
+                        "x": 33.02,
+                        "y": 16.51
+                    },
+                    "uuid": "dfdd9877-09b4-5059-bc17-84ac673272d5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x04_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_I2C2",
+                    "pos": {
+                        "x": 60.96,
+                        "y": 5.08
+                    },
+                    "uuid": "4bd6f762-08bf-5b5d-8f41-ea633df527c5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_RC_AUX1",
+                    "pos": {
+                        "x": 60.96,
+                        "y": 16.51
+                    },
+                    "uuid": "621e30d7-c173-5bb0-847e-dca92803c835"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_M_FL",
+                    "pos": {
+                        "x": 10.16,
+                        "y": 31.21
+                    },
+                    "uuid": "a7defb56-a6cc-56f3-b10b-750862345102"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_M_RL",
+                    "pos": {
+                        "x": 16.51,
+                        "y": 31.21
+                    },
+                    "uuid": "b99790d5-5bc8-5f20-9de4-25e231cfb8b1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_SENS_L",
+                    "pos": {
+                        "x": 24.13,
+                        "y": 31.21
+                    },
+                    "uuid": "02be19dc-da92-5635-bf43-112700f0a772"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_STBY",
+                    "pos": {
+                        "x": 33.02,
+                        "y": 31.21
+                    },
+                    "uuid": "7a1d3fc4-7bb6-5d05-86cf-f0b3c7a0c9ec"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'TerminalBlock_bornier-2_P5.08mm' not found in library 'TerminalBlock'",
+            "items": [
+                {
+                    "description": "Footprint J_BAT",
+                    "pos": {
+                        "x": 41.91,
+                        "y": 31.21
+                    },
+                    "uuid": "1bfde931-ca4d-57a9-94ea-171fa561116b"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_SW",
+                    "pos": {
+                        "x": 53.34,
+                        "y": 31.21
+                    },
+                    "uuid": "796e233d-17c2-5d80-8516-8a449e7fc40f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_5V_EN",
+                    "pos": {
+                        "x": 59.69,
+                        "y": 31.21
+                    },
+                    "uuid": "1f6968ad-41b1-56b9-afb8-22aef098d314"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_M_FR",
+                    "pos": {
+                        "x": 67.31,
+                        "y": 31.21
+                    },
+                    "uuid": "0e2ba8ea-0bac-5435-9bf6-7048f3ff6b4f"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_M_RR",
+                    "pos": {
+                        "x": 73.66,
+                        "y": 31.21
+                    },
+                    "uuid": "c8d3b7b4-ecdb-5153-b282-294e16e72276"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x03_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_SENS_R",
+                    "pos": {
+                        "x": 80.01,
+                        "y": 31.21
+                    },
+                    "uuid": "5ce84fb7-40a9-5aeb-aaf3-d79e30f5307d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_MP_OUTP",
+                    "pos": {
+                        "x": 8.89,
+                        "y": 10.16
+                    },
+                    "uuid": "945d8993-31f5-5ee9-9696-885ab03f9a49"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_MP_OUTN",
+                    "pos": {
+                        "x": 8.89,
+                        "y": 17.78
+                    },
+                    "uuid": "337619eb-20fb-57b0-9b12-1ebcfbfea292"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_MP_INP",
+                    "pos": {
+                        "x": 24.13,
+                        "y": 10.16
+                    },
+                    "uuid": "ae80f388-34c1-5384-942c-818e8f204f46"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'PinHeader_1x02_P2.54mm_Vertical' does not match copy in library 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Footprint J_MP_INN",
+                    "pos": {
+                        "x": 24.13,
+                        "y": 17.78
+                    },
+                    "uuid": "abed3a09-33b1-55c0-9d40-43e9199b5612"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Radial_D10.0mm_P5.00mm' does not match copy in library 'Capacitor_THT'",
+            "items": [
+                {
+                    "description": "Footprint C_BULK1",
+                    "pos": {
+                        "x": 71.0,
+                        "y": 13.97
+                    },
+                    "uuid": "983d8f53-1deb-55c7-b20a-b4ae2228b2f7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'CP_Radial_D10.0mm_P5.00mm' does not match copy in library 'Capacitor_THT'",
+            "items": [
+                {
+                    "description": "Footprint C_BULK2",
+                    "pos": {
+                        "x": 81.8,
+                        "y": 13.97
+                    },
+                    "uuid": "e07733f8-564e-5ad1-8f3a-0349260bac88"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SOT-23' does not match copy in library 'Package_TO_SOT_SMD'",
+            "items": [
+                {
+                    "description": "Footprint Q1",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 19.8
+                    },
+                    "uuid": "4069b865-2cdd-5d94-b2f7-1545f4d5a116"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'SOT-23' does not match copy in library 'Package_TO_SOT_SMD'",
+            "items": [
+                {
+                    "description": "Footprint Q2",
+                    "pos": {
+                        "x": 44.6,
+                        "y": 19.8
+                    },
+                    "uuid": "4ff064b2-1fc3-5c9f-babf-b2d9f0b7b973"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R1",
+                    "pos": {
+                        "x": 49.0,
+                        "y": 16.5
+                    },
+                    "uuid": "8ec0f9e6-739e-5fe4-a05d-f45d86d74c08"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R2",
+                    "pos": {
+                        "x": 44.6,
+                        "y": 16.5
+                    },
+                    "uuid": "35340015-8771-5200-b85f-294b8edc292e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'D_SMA' does not match copy in library 'Diode_SMD'",
+            "items": [
+                {
+                    "description": "Footprint D3",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 6.8
+                    },
+                    "uuid": "b3a7b085-ffff-5ee0-917c-f7f27fb986b3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C3",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 9.8
+                    },
+                    "uuid": "7c75a90b-a414-576d-bf7d-c74b36140205"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C9",
+                    "pos": {
+                        "x": 43.8,
+                        "y": 12.2
+                    },
+                    "uuid": "3caff195-d1b5-5791-b784-2f5d87942163"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C4",
+                    "pos": {
+                        "x": 50.2,
+                        "y": 9.8
+                    },
+                    "uuid": "00172f8c-92ee-56ec-b1bf-68dcb97cf7db"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C10",
+                    "pos": {
+                        "x": 50.2,
+                        "y": 12.2
+                    },
+                    "uuid": "552e4a8d-e6fe-57f3-9016-6436a904321c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C6",
+                    "pos": {
+                        "x": 47.0,
+                        "y": 14.3
+                    },
+                    "uuid": "ad693ad1-ae3a-5c06-8eda-7c81affd6a47"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R3",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 21.8
+                    },
+                    "uuid": "3ea9e4e6-88df-59f8-add2-1d77679475e7"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R4",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 19.6
+                    },
+                    "uuid": "33e736df-ad62-5c0e-8b6c-6b2e970bb4ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C5",
+                    "pos": {
+                        "x": 58.0,
+                        "y": 17.4
+                    },
+                    "uuid": "b65129df-bf44-5918-ba0f-182d921beff5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R10",
+                    "pos": {
+                        "x": 20.5,
+                        "y": 2.5
+                    },
+                    "uuid": "bc47a8d5-b8ad-5816-9cf7-4a2ad993d7ab"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'LED_0603_1608Metric' does not match copy in library 'LED_SMD'",
+            "items": [
+                {
+                    "description": "Footprint D1",
+                    "pos": {
+                        "x": 24.5,
+                        "y": 2.5
+                    },
+                    "uuid": "b0ede2b8-c695-5769-8cdc-aaa40fff6335"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R11",
+                    "pos": {
+                        "x": 11.5,
+                        "y": 2.5
+                    },
+                    "uuid": "96c2818a-8ab6-5180-b4cb-7b3f8df70ca3"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'LED_0603_1608Metric' does not match copy in library 'LED_SMD'",
+            "items": [
+                {
+                    "description": "Footprint D2",
+                    "pos": {
+                        "x": 15.5,
+                        "y": 2.5
+                    },
+                    "uuid": "855d62a0-6c98-5b82-bcef-1608ebc4c6b4"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R8",
+                    "pos": {
+                        "x": 29.8,
+                        "y": 9.8
+                    },
+                    "uuid": "7b3c4f07-7bc9-57ff-ab43-1df942bdc498"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R9",
+                    "pos": {
+                        "x": 29.8,
+                        "y": 14.2
+                    },
+                    "uuid": "2d835882-7845-5ece-b57b-2d67e5c2bb06"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R5",
+                    "pos": {
+                        "x": 36.6,
+                        "y": 7.6
+                    },
+                    "uuid": "8e11c44e-c67c-5231-bd9a-ce1871998972"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R6",
+                    "pos": {
+                        "x": 64.2,
+                        "y": 7.6
+                    },
+                    "uuid": "912e9c65-fa88-5204-8fc2-0d1a3dd944b0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R7",
+                    "pos": {
+                        "x": 30.2,
+                        "y": 25.6
+                    },
+                    "uuid": "e4f20a3e-197b-5b10-ac76-c35234745270"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'R_0603_1608Metric' does not match copy in library 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint R12",
+                    "pos": {
+                        "x": 57.6,
+                        "y": 13.8
+                    },
+                    "uuid": "8760bcc5-a1da-5714-a001-acecdcb037cc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C1",
+                    "pos": {
+                        "x": 4.6,
+                        "y": 12.2
+                    },
+                    "uuid": "4236435a-a81b-599b-a75f-94e1a188ad18"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C7",
+                    "pos": {
+                        "x": 4.6,
+                        "y": 15.0
+                    },
+                    "uuid": "d0307973-af1d-5b87-8382-f53f0723b71d"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0603_1608Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C2",
+                    "pos": {
+                        "x": 89.4,
+                        "y": 12.2
+                    },
+                    "uuid": "8e1a812b-42ba-599a-a940-7cc378b2f977"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C8",
+                    "pos": {
+                        "x": 89.4,
+                        "y": 15.0
+                    },
+                    "uuid": "e7450922-3bd6-5392-8127-e1dc36778ee0"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        },
+        {
+            "description": "Footprint 'C_0805_2012Metric' does not match copy in library 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Footprint C11",
+                    "pos": {
+                        "x": 64.0,
+                        "y": 16.5
+                    },
+                    "uuid": "27284356-b36a-5ba8-9fd2-f80b0722e566"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_mismatch"
+        }
+    ]
+}

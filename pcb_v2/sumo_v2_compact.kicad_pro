@@ -1,0 +1,22 @@
+{
+  "board": {
+    "design_settings": {
+      "rules": {
+        "min_clearance": 0.18,
+        "min_copper_edge_clearance": 0.3,
+        "min_hole_clearance": 0.22,
+        "min_hole_to_hole": 0.22,
+        "min_track_width": 0.18,
+        "min_via_annular_width": 0.13,
+        "min_via_diameter": 0.5,
+        "min_text_height": 0.55,
+        "min_text_thickness": 0.08,
+        "min_resolved_spokes": 1
+      }
+    }
+  },
+  "meta": {
+    "filename": "sumo_v2_compact.kicad_pro",
+    "version": 1
+  }
+}
