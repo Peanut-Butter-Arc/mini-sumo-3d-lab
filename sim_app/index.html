@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Mini-Sumo 3D Lab v3.0 — SolidWorks Fiel, Banco de Pruebas & Calibración</title>
+  <link rel="stylesheet" href="style.css?v=20261221_v8">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>Mini-Sumo 3D Lab</strong>
+      <span class="sub">MuJoCo 4.2.0 · Fricción real por compuesto</span>
+    </div>
+
+    <div class="scoreboard">
+      <span class="sc-name p1" id="sc-p1-name">Mark 8.4</span>
+      <span class="sc-num" id="sc-p1-val">0</span>
+      <span class="sc-vs">VS</span>
+      <span class="sc-num" id="sc-p2-val">0</span>
+      <span class="sc-name p2" id="sc-p2-name">V2 2WD</span>
+    </div>
+
+    <div class="top-actions">
+      <span id="ws-status" class="pill warn">Conectando…</span>
+      <span class="pill" id="sim-time">t = 0.00 s</span>
+      <div class="speed-group" title="Velocidad de simulación">
+        <button class="spd-btn" data-spd="0.5">0.5×</button>
+        <button class="spd-btn active" data-spd="1">1×</button>
+        <button class="spd-btn" data-spd="2">2×</button>
+      </div>
+      <button id="btn-wings" class="btn" title="Desplegar / plegar alas laterales Mark 8.4 (Space)">Alas: Abiertas</button>
+      <button id="btn-csv" class="btn" title="Descargar telemetría real en CSV">CSV</button>
+      <button id="btn-pause" class="btn">Pausar</button>
+      <button id="btn-reset" class="btn primary">Nuevo Round</button>
+      <button id="btn-plug" class="btn danger" title="0.6 s avance + inversión brusca instantánea">Choque Inversión</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- PANEL IZQUIERDO: SELECTOR VISUAL DE PERSONAJES + TALLER -->
+    <aside class="panel left">
+      <section class="card">
+        <div class="card-head">
+          <h3>Selector de Personajes</h3>
+          <button id="btn-swap" class="mini-btn" title="Intercambiar Jugador 1 y Jugador 2">⇄ J1↔J2</button>
+        </div>
+
+        <div class="slot-tabs">
+          <button class="slot-tab active" data-slot="p1">
+            <span class="dot-p1"></span> Editando J1 (Izq)
+          </button>
+          <button class="slot-tab" data-slot="p2">
+            <span class="dot-p2"></span> Editando J2 (Der)
+          </button>
+        </div>
+
+        <div id="roster-grid" class="roster-grid"></div>
+
+        <div id="stat-panel" class="stat-panel"></div>
+      </section>
+
+      <section class="card">
+        <h3>Taller de Llantas y Hardware</h3>
+        <label>Compuesto de llanta (fricción real μ)</label>
+        <select id="cfg-compound" class="input"></select>
+
+        <label>Diámetro de llanta: <strong id="lbl-d">30.0 mm</strong></label>
+        <input id="cfg-d" type="range" min="26" max="48" step="0.5" value="30">
+
+        <label>Ancho de llanta: <strong id="lbl-w">21.6 mm</strong></label>
+        <input id="cfg-w" type="range" min="10" max="23" step="0.2" value="21.6">
+
+        <label>Peso/lastre por llanta: <strong id="lbl-bal">12 g</strong></label>
+        <input id="cfg-bal" type="range" min="0" max="40" step="1" value="12">
+
+        <div class="grid2">
+          <div>
+            <label>Motores</label>
+            <select id="cfg-motor" class="input"></select>
+          </div>
+          <div>
+            <label>Batería</label>
+            <select id="cfg-battery" class="input"></select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Regulador Buck</label>
+            <select id="cfg-buck" class="input">
+              <option value="MP1584EN">MP1584EN</option>
+              <option value="LM2596">LM2596</option>
+            </select>
+          </div>
+          <div>
+            <label>C_BULK1 (µF)</label>
+            <select id="cfg-cbulk" class="input">
+              <option value="1000">1000 µF</option>
+              <option value="470">470 µF</option>
+              <option value="0">0 µF (Sin cap)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <label>Estrategia IA</label>
+            <select id="cfg-ai" class="input">
+              <option value="flank">Flanqueo / Feint</option>
+              <option value="aggressive">Agresivo Directo</option>
+              <option value="evade">Defensivo / Esquiva</option>
+            </select>
+          </div>
+          <div>
+            <label>Rampa ESP32: <strong id="lbl-ramp">180 ms</strong></label>
+            <input id="cfg-ramp" type="range" min="0" max="300" step="20" value="180">
+          </div>
+        </div>
+
+        <div class="legal-row">
+          <span id="badge-width" class="pill good">Ancho: --</span>
+          <span id="badge-mass" class="pill good">Peso: --</span>
+          <span id="badge-gap" class="pill">Filo: --</span>
+        </div>
+
+        <details class="calib-box">
+          <summary>Calibración Real de Banco (opcional)</summary>
+          <div class="grid2">
+            <div>
+              <label>μ medido (0=preset)</label>
+              <input id="cal-mu" class="input" type="number" min="0" max="2.5" step="0.05" value="0">
+            </div>
+            <div>
+              <label>Escala masa (×)</label>
+              <input id="cal-mass" class="input" type="number" min="0.5" max="1.8" step="0.01" value="1.00">
+            </div>
+            <div>
+              <label>R_a motor Ω (0=preset)</label>
+              <input id="cal-ra" class="input" type="number" min="0" max="15" step="0.1" value="0">
+            </div>
+            <div>
+              <label>R_int LiPo Ω (0=preset)</label>
+              <input id="cal-rbat" class="input" type="number" min="0" max="1" step="0.01" value="0">
+            </div>
+          </div>
+          <div class="calib-actions">
+            <button id="btn-cal-reset" class="mini-btn" type="button">Restablecer</button>
+            <button id="btn-cal-save" class="mini-btn" type="button">Guardar JSON</button>
+          </div>
+        </details>
+
+        <button id="btn-apply" class="btn primary full">Aplicar y Combate</button>
+      </section>
+    </aside>
+
+    <!-- CENTRO: ESCENA 3D THREE.JS -->
+    <section class="viewport-wrap">
+      <div id="canvas-container"></div>
+
+      <div id="ko-overlay" class="ko-overlay hidden">
+        <div class="ko-box">
+          <div class="ko-kicker">ROUND FINALIZADO</div>
+          <div id="ko-title" class="ko-title">¡J1 GANA!</div>
+          <div id="ko-sub" class="ko-sub">Sacó del Dohyo al oponente</div>
+          <div class="ko-actions">
+            <button id="btn-next-round" class="btn primary">Siguiente Round</button>
+            <button id="btn-reset-score" class="btn">Reiniciar Marcador</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cam-bar">
+        <button class="cam-btn active" data-cam="iso">Isométrica</button>
+        <button class="cam-btn" data-cam="low">Rasa</button>
+        <button class="cam-btn" data-cam="top">Aérea</button>
+        <button class="cam-btn" data-cam="p1">Seguir J1</button>
+        <button class="cam-btn" data-cam="p2">Seguir J2</button>
+      </div>
+
+      <div id="bench-hud" class="bench-hud hidden"></div>
+
+      <div id="alarm-banner" class="alarm-banner hidden"></div>
+    </section>
+
+    <!-- DERECHA: CONTROL, TELEMETRÍA Y OSCILOSCOPIO -->
+    <aside class="panel right">
+      <section class="card">
+        <h3>Modo de Control</h3>
+        <select id="mode-select" class="input" autocomplete="off">
+          <option value="auto">Autónomo (IA vs IA)</option>
+          <option value="manual_p1">Manual J1 (WASD) vs IA J2</option>
+          <option value="manual_p2">Manual J2 (WASD) vs IA J1</option>
+          <option value="pvp">2 Jugadores (WASD vs Flechas)</option>
+          <option value="solo_p1">Prueba Libre J1 (WASD)</option>
+          <option value="bench_push">Banco: Empuje Estático (N)</option>
+          <option value="bench_accel">Banco: Arranque 0–1 s</option>
+          <option value="bench_wings">Banco: Despliegue Alas</option>
+        </select>
+        <div class="drive-pad">
+          <div></div><button class="pad-btn" data-dir="F" data-key="KeyW">▲ W</button><div></div>
+          <button class="pad-btn" data-dir="L" data-key="KeyA">◄ A</button>
+          <button class="pad-btn stop" data-dir="S">■</button>
+          <button class="pad-btn" data-dir="R" data-key="KeyD">► D</button>
+          <div></div><button class="pad-btn" data-dir="B" data-key="KeyS">▼ S</button><div></div>
+        </div>
+        <p class="hint">En <b>2 Jugadores</b>, J2 usa las <b>Flechas</b>.</p>
+      </section>
+
+      <section class="card telemetry p1-card">
+        <div class="card-head">
+          <h3 id="p1-title">J1 · Mark 8.4</h3>
+          <span id="p1-badge" class="pill good">OK</span>
+        </div>
+        <div class="stats">
+          <div><span>VBAT_PROT</span><strong id="p1-vprot">-- V</strong></div>
+          <div><span>ESP_5V</span><strong id="p1-vesp">-- V</strong></div>
+          <div><span>I_BAT</span><strong id="p1-ibat">-- A</strong></div>
+          <div><span>I/ch TB</span><strong id="p1-ich">-- A</strong></div>
+          <div><span>Potencia</span><strong id="p1-pwr">-- W</strong></div>
+          <div><span>Torque</span><strong id="p1-tau">-- kg·cm</strong></div>
+          <div><span>Vel. / Slip</span><strong id="p1-spd">--</strong></div>
+          <div><span>RPM rueda</span><strong id="p1-rpm">--</strong></div>
+          <div><span>T° TB6612</span><strong id="p1-ttb">-- °C</strong></div>
+          <div><span>T° AO3401</span><strong id="p1-tmos">-- °C</strong></div>
+        </div>
+        <div id="p1-faults" class="fault-list"></div>
+      </section>
+
+      <section class="card telemetry p2-card">
+        <div class="card-head">
+          <h3 id="p2-title">J2 · V2 2WD</h3>
+          <span id="p2-badge" class="pill good">OK</span>
+        </div>
+        <div class="stats">
+          <div><span>VBAT_PROT</span><strong id="p2-vprot">-- V</strong></div>
+          <div><span>ESP_5V</span><strong id="p2-vesp">-- V</strong></div>
+          <div><span>I_BAT</span><strong id="p2-ibat">-- A</strong></div>
+          <div><span>I/ch TB</span><strong id="p2-ich">-- A</strong></div>
+          <div><span>Potencia</span><strong id="p2-pwr">-- W</strong></div>
+          <div><span>Torque</span><strong id="p2-tau">-- kg·cm</strong></div>
+          <div><span>Vel. / Slip</span><strong id="p2-spd">--</strong></div>
+          <div><span>RPM rueda</span><strong id="p2-rpm">--</strong></div>
+          <div><span>T° TB6612</span><strong id="p2-ttb">-- °C</strong></div>
+          <div><span>T° AO3401</span><strong id="p2-tmos">-- °C</strong></div>
+        </div>
+        <div id="p2-faults" class="fault-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h3>Osciloscopio en Vivo</h3>
+          <span class="pill" id="scope-peak">Pico: -- A</span>
+        </div>
+        <canvas id="scope-canvas" width="276" height="118"></canvas>
+        <div class="legend">
+          <span><i style="background:#f97316"></i>J1 I_bat</span>
+          <span><i style="background:#14b8a6"></i>J2 I_bat</span>
+          <span><i style="background:#f59e0b"></i>J1 Vprot</span>
+          <span><i style="background:#60a5fa"></i>J2 Vprot</span>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script type="module" src="app.js?v=20261221_v8"></script>
+</body>
+</html>
