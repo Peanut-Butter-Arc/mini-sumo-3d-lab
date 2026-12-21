@@ -20,6 +20,9 @@ fp-info-cache
 
 # Generated release archives & scratch
 dist/
+build_setup/
+build/
+*.spec
 *.zip
 !pcb/sumo_4wd_v1_gerbers.zip
 MUJOCO_LOG.TXT
