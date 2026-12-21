@@ -1,28 +1,17 @@
-# Mini-Sumo 3D Lab v3.1.0 — Xbox, Hardware Local, Banco de Pruebas & MuJoCo 4.2.0
+# Mini-Sumo 3D Lab v3.2.0 — Desktop Setup, GPU Acelerada, Xbox & ESP32-C3
 
-Software 100% local y offline que une:
-- **3 robots con mallas convexas STL reales en MuJoCo 4.2.0**:
-  - **V1 4WD**: `v1_body.glb` + **17 hulls convexos STL** (`500 g`).
-  - **V2 2WD Inclinado**: `v2_body.glb` + **15 hulls convexos STL** (`496 g`).
-  - **Mark 8.4 (SolidWorks 2025)**: `mark84_body.glb`, `mark84_wing_r.glb`, `mark84_wing_l.glb` + **14 hulls convexos STL** (`457 g`), rotación propia (`det = +1.0`), alas laterales sobre eje **`X`**, engranes acoplados (`θ_L = -θ_R`) y servo **MG90S real (`1.8 kg·cm`)**.
-- **Controles de Xbox reales (USB / Bluetooth)** sin instalar drivers:
-  - Soporta **2 controles Xbox simultáneos** (`J1` y `J2` en modo `2 Jugadores`).
-  - Alterna **Arcade / Tank** (`LB/RB` o botón), ajusta zona muerta (`DZ`) y siente **vibración háptica (rumble)** en impactos y `E-STOP`.
-  - Botones: **`A`** Alas Mark 8.4 · **`B`** `E-STOP` · **`X`** Choque Inversión · **`Y`** Nuevo Round · **`Start`** Pausa · **`LT/RT`** Reversa/Avance.
-- **Hardware Local (`hardware_bridge.py`) — controla tu robot real ESP32-C3**:
-  - Compatible directamente con `firmware/sumo_esp32_c3/sumo_esp32_c3.ino` (sin reflashear):
-    - **Wi-Fi AP** (`http://192.168.4.1`, cero dependencias extra).
-    - **USB-C Serial** (`115200 baud`, usa `pyserial`; se instala automáticamente con `INICIAR_SIMULADOR.bat`).
-  - Envía los comandos de **Xbox / WASD** a `20 Hz` (por debajo del watchdog de `600 ms` del firmware), lee telemetría real (`VBAT`, `L/R`, sensores de piso) y ofrece paro de emergencia **`E-STOP`** (`Esc` o Xbox `B`).
-- **Banco de Pruebas repetible** (`Empuje Estático N`, `Arranque 0–1 s`, `Despliegue Alas`), **Calibración Real de Banco** y exportación **`CSV`**.
+## Opción recomendada (sin Python ni `.bat`)
+Descarga y ejecuta **`Mini-Sumo-3D-Lab-Setup-v3.2.0.exe`** desde **Releases**:
+- Instala **`MiniSumo3DLab.exe`** (PyInstaller + **MuJoCo 4.2.0** + **NumPy** + **WebSockets** + **`pyserial`** + **Three.js v0.170.0 offline**) en `%LOCALAPPDATA%\Programs\MiniSumo3DLab` sin pedir permisos de Administrador.
+- Arranca en **~2 segundos**, espera a `/health == 200` (nunca abre pestañas en blanco/bloqueadas), auto-asigna puertos libres si `8765/8766` están ocupados y se mantiene vivo mientras exista conexión WebSocket activa.
+- Abre ventana nativa dedicada (`--app=` con `--force-high-performance-gpu`, `--use-angle=d3d11`, `powerPreference: "high-performance"`) y muestra la **GPU WebGL + FPS en vivo** en la barra superior.
 
-## Cómo abrirlo
-1. Haz doble clic en [`INICIAR_SIMULADOR.bat`](INICIAR_SIMULADOR.bat).
-2. Se abre **`http://127.0.0.1:8765/?v=9`**.
-3. Para usar tu control de Xbox, conéctalo por USB o Bluetooth y **presiona cualquier botón** con la ventana del navegador activa.
+## Opción desde código fuente
+Ejecuta `python sim_app/launcher.py` (o `INICIAR_SIMULADOR.bat`, ya sin `pip >nul` silencioso).
 
-## Benchmark automático CLI
-```bash
-python benchmark_lab.py
-```
-Genera `bench_results.csv` y `REPORTE_BANCO_PRUEBAS.md` (18 corridas + despliegue de alas Mark 8.4).
+## Funciones principales
+- **3 robots con colisiones convexas STL reales**: **V1 4WD** (17 hulls), **V2 2WD Inclinado** (15 hulls), **Mark 8.4 SolidWorks** (14 hulls + 2 alas articuladas con servo **MG90S real `1.8 kg·cm`**).
+- **Controles de Xbox reales** (USB/Bluetooth, hasta 2 simultáneos, `Arcade`/`Tank`, zona muerta, vibración háptica y botones `A/B/X/Y/LB/RB/Start`).
+- **Hardware Local (`hardware_bridge.py`)**: controla tu **ESP32-C3 real** por **USB Serial (`115200`, `pyserial` integrado)** o **Wi-Fi AP (`192.168.4.1`)**, con `E-STOP` (`Esc` o Xbox `B`).
+- **Banco de Pruebas repetible** (`Empuje Estático N`, `Arranque 0–1 s`, `Despliegue Alas`), **Calibración Real** y exportación **`CSV`**.
+- **Benchmark CLI**: `python benchmark_lab.py` (18 corridas + prueba de alas).
