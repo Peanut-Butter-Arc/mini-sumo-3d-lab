@@ -476,7 +476,7 @@ function rebuildSlotVisual(slot, cfg) {
   const w = cfg.wheel_w_mm * 0.001;
   const yAbs = sp.chassis_half_w_mm * 0.001 + w * 0.5;
   const comp = catalog.compounds[cfg.compound] || { color: "#00a896", rough: 0.78 };
-  node.bodyAnchor.position.z = r - sp.base_wheel_d_mm * 0.0005;
+  node.bodyAnchor.position.z = Math.max(-0.0008, r - sp.base_wheel_d_mm * 0.0005);
 
   for (let i = 0; i < node.wheels.length; i++) {
     const [ax, side] = sp.axles[i];
@@ -658,7 +658,7 @@ function updateLabelsAndLegality() {
   const widthMm = Math.max(baseW, 2 * (sp.chassis_half_w_mm + c.wheel_w_mm));
   const scale = (c.wheel_d_mm / sp.base_wheel_d_mm) * (c.wheel_w_mm / sp.base_wheel_w_mm);
   const massG = sp.body_g * (c.mass_scale || 1.0) + sp.num_motors * (sp.base_wheel_g * scale + c.ballast_g);
-  const gapMm = Math.max(0.05, sp.base_blade_gap_mm + 0.5 * (c.wheel_d_mm - sp.base_wheel_d_mm));
+  const gapMm = Math.max(0.0, sp.base_blade_gap_mm + 0.5 * (c.wheel_d_mm - sp.base_wheel_d_mm));
 
   const bw = document.getElementById("badge-width");
   bw.textContent = `Ancho: ${widthMm.toFixed(1)} mm`;

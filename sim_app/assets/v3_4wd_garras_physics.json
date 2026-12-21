@@ -1,7 +1,7 @@
 {
   "source": "cad_v3_4wd_garras/sumo_4wd_v3_garras.py (Build123d B-Rep)",
   "y_com_mm": 45.2,
-  "target_body_g": 415.0,
+  "target_body_g": 412.0,
   "raw_brep_est_g": 385.0,
   "mass_scale_factor": 1.078,
   "scaled_body_sum_g": 415.01,
@@ -10,12 +10,12 @@
   "pivot_r_m": [
     0.043,
     -0.018,
-    0.0467
+    0.0437
   ],
   "pivot_l_m": [
     0.043,
     0.018,
-    0.0467
+    0.0437
   ],
   "servo_stall_nm": 0.177,
   "collision_meshes": {
@@ -28,29 +28,29 @@
       "raw_mass_g": 88.62,
       "tris": 36,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_00_chassis.stl",
-      "mass_g": 95.54
+      "mass_g": 84.49
     },
     "v3_4wd_garras_col_01_blade": {
       "label": "front_blade_v3",
       "group": "body",
       "category": "blade",
-      "friction": "0.16 0.002 0.0002",
+      "friction": "0.08 0.001 0.0001",
       "vol_cm3": 9.94,
       "raw_mass_g": 12.33,
       "tris": 24,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_01_blade.stl",
-      "mass_g": 13.29
+      "mass_g": 11.75
     },
     "v3_4wd_garras_col_02_blade": {
       "label": "steel_blade_edge",
       "group": "body",
       "category": "blade",
-      "friction": "0.15 0.002 0.0002",
+      "friction": "0.08 0.001 0.0001",
       "vol_cm3": 1.01,
       "raw_mass_g": 7.95,
       "tris": 32,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_02_blade.stl",
-      "mass_g": 8.57
+      "mass_g": 7.58
     },
     "v3_4wd_garras_col_03_motor": {
       "label": "tt_motor_fl",
@@ -61,7 +61,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_03_motor.stl",
-      "mass_g": 47.81
+      "mass_g": 42.28
     },
     "v3_4wd_garras_col_04_motor": {
       "label": "tt_motor_rl",
@@ -72,7 +72,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_04_motor.stl",
-      "mass_g": 47.81
+      "mass_g": 42.28
     },
     "v3_4wd_garras_col_05_motor": {
       "label": "tt_motor_fr",
@@ -83,7 +83,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_05_motor.stl",
-      "mass_g": 47.81
+      "mass_g": 42.28
     },
     "v3_4wd_garras_col_06_motor": {
       "label": "tt_motor_rr",
@@ -94,7 +94,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_06_motor.stl",
-      "mass_g": 47.81
+      "mass_g": 42.28
     },
     "v3_4wd_garras_col_07_battery": {
       "label": "lipo_2s",
@@ -105,7 +105,7 @@
       "raw_mass_g": 55.73,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_07_battery.stl",
-      "mass_g": 60.08
+      "mass_g": 53.13
     },
     "v3_4wd_garras_col_08_pcb": {
       "label": "pcb_v2_fr4_base",
@@ -116,7 +116,7 @@
       "raw_mass_g": 9.91,
       "tris": 204,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_08_pcb.stl",
-      "mass_g": 10.68
+      "mass_g": 9.44
     },
     "v3_4wd_garras_col_09_pcb": {
       "label": "pcb_v2_esp32_pcb",
@@ -127,7 +127,7 @@
       "raw_mass_g": 0.9,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_09_pcb.stl",
-      "mass_g": 0.97
+      "mass_g": 0.86
     },
     "v3_4wd_garras_col_10_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -138,7 +138,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_10_pcb.stl",
-      "mass_g": 0.99
+      "mass_g": 0.88
     },
     "v3_4wd_garras_col_11_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -149,7 +149,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_11_pcb.stl",
-      "mass_g": 0.99
+      "mass_g": 0.88
     },
     "v3_4wd_garras_col_12_pcb": {
       "label": "pcb_v2_jbat_body",
@@ -160,7 +160,7 @@
       "raw_mass_g": 1.15,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_12_pcb.stl",
-      "mass_g": 1.24
+      "mass_g": 1.1
     },
     "v3_4wd_garras_col_13_pcb": {
       "label": "pcb_v2_mp1584_pcb",
@@ -171,7 +171,7 @@
       "raw_mass_g": 1.11,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_13_pcb.stl",
-      "mass_g": 1.2
+      "mass_g": 1.06
     },
     "v3_4wd_garras_col_14_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -182,7 +182,7 @@
       "raw_mass_g": 1.6,
       "tris": 176,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_14_pcb.stl",
-      "mass_g": 1.72
+      "mass_g": 1.52
     },
     "v3_4wd_garras_col_15_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -193,7 +193,7 @@
       "raw_mass_g": 1.6,
       "tris": 176,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_15_pcb.stl",
-      "mass_g": 1.72
+      "mass_g": 1.52
     },
     "v3_4wd_garras_col_16_weapon": {
       "label": "mg90s_claws",
@@ -204,7 +204,7 @@
       "raw_mass_g": 7.76,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_16_weapon.stl",
-      "mass_g": 8.37
+      "mass_g": 7.4
     },
     "v3_4wd_garras_col_17_weapon": {
       "label": "mg90s_claws",
@@ -215,7 +215,7 @@
       "raw_mass_g": 1.23,
       "tris": 12,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_17_weapon.stl",
-      "mass_g": 1.33
+      "mass_g": 1.18
     },
     "v3_4wd_garras_col_18_weapon": {
       "label": "mg90s_claws",
@@ -226,7 +226,7 @@
       "raw_mass_g": 0.8,
       "tris": 176,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_18_weapon.stl",
-      "mass_g": 0.86
+      "mass_g": 0.76
     },
     "v3_4wd_garras_col_19_motor": {
       "label": "gear_1_12t",
@@ -237,7 +237,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_19_motor.stl",
-      "mass_g": 0.94
+      "mass_g": 0.83
     },
     "v3_4wd_garras_col_20_motor": {
       "label": "gear_2_12t",
@@ -248,7 +248,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_20_motor.stl",
-      "mass_g": 0.94
+      "mass_g": 0.83
     },
     "v3_4wd_garras_col_21_motor": {
       "label": "gear_3_12t",
@@ -259,7 +259,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_21_motor.stl",
-      "mass_g": 0.94
+      "mass_g": 0.83
     },
     "v3_4wd_garras_col_22_motor": {
       "label": "gear_4_12t",
@@ -270,7 +270,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_22_motor.stl",
-      "mass_g": 0.94
+      "mass_g": 0.83
     },
     "v3_4wd_garras_col_23_weapon": {
       "label": "claw_left_v3",
@@ -293,6 +293,19 @@
       "tris": 64,
       "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_24_weapon.stl",
       "mass_g": 6.23
+    },
+    "v3_4wd_garras_col_nose_ballast": {
+      "label": "steel_nose_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "mass_g": 56.0,
+      "tris": 12,
+      "file": "assets/v3_4wd_garras_col/v3_4wd_garras_col_nose_ballast.stl"
     }
-  }
+  },
+  "shift_z_mm": -3.0,
+  "nose_ballast_g": 56.0,
+  "base_wheel_d_mm": 32.0,
+  "base_wheel_w_mm": 16.0
 }

@@ -1,7 +1,7 @@
 {
   "source": "cad_v3_2wd_limpio/sumo_2wd_v3_limpio.py (Build123d B-Rep)",
   "y_com_mm": 38.2,
-  "target_body_g": 405.0,
+  "target_body_g": 434.0,
   "raw_brep_est_g": 267.8,
   "mass_scale_factor": 1.513,
   "scaled_body_sum_g": 405.03,
@@ -20,29 +20,29 @@
       "raw_mass_g": 83.16,
       "tris": 46,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_00_chassis.stl",
-      "mass_g": 125.78
+      "mass_g": 112.42
     },
     "v3_2wd_limpio_col_01_blade": {
       "label": "front_blade_v3_limpio",
       "group": "body",
       "category": "blade",
-      "friction": "0.16 0.002 0.0002",
+      "friction": "0.08 0.001 0.0001",
       "vol_cm3": 10.0,
       "raw_mass_g": 12.41,
       "tris": 28,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_01_blade.stl",
-      "mass_g": 18.77
+      "mass_g": 16.78
     },
     "v3_2wd_limpio_col_02_blade": {
       "label": "steel_blade_edge",
       "group": "body",
       "category": "blade",
-      "friction": "0.15 0.002 0.0002",
+      "friction": "0.08 0.001 0.0001",
       "vol_cm3": 1.12,
       "raw_mass_g": 8.83,
       "tris": 34,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_02_blade.stl",
-      "mass_g": 13.36
+      "mass_g": 11.94
     },
     "v3_2wd_limpio_col_03_motor": {
       "label": "tt_motor_rl",
@@ -53,7 +53,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_03_motor.stl",
-      "mass_g": 67.08
+      "mass_g": 59.95
     },
     "v3_2wd_limpio_col_04_motor": {
       "label": "tt_motor_rr",
@@ -64,7 +64,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_04_motor.stl",
-      "mass_g": 67.08
+      "mass_g": 59.95
     },
     "v3_2wd_limpio_col_05_battery": {
       "label": "lipo_2s",
@@ -75,7 +75,7 @@
       "raw_mass_g": 55.73,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_05_battery.stl",
-      "mass_g": 84.29
+      "mass_g": 75.34
     },
     "v3_2wd_limpio_col_06_pcb": {
       "label": "pcb_v2_fr4_base",
@@ -86,7 +86,7 @@
       "raw_mass_g": 9.91,
       "tris": 228,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_06_pcb.stl",
-      "mass_g": 14.99
+      "mass_g": 13.4
     },
     "v3_2wd_limpio_col_07_pcb": {
       "label": "pcb_v2_esp32_pcb",
@@ -97,7 +97,7 @@
       "raw_mass_g": 0.9,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_07_pcb.stl",
-      "mass_g": 1.36
+      "mass_g": 1.22
     },
     "v3_2wd_limpio_col_08_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -108,7 +108,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_08_pcb.stl",
-      "mass_g": 1.39
+      "mass_g": 1.24
     },
     "v3_2wd_limpio_col_09_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -119,7 +119,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_09_pcb.stl",
-      "mass_g": 1.39
+      "mass_g": 1.24
     },
     "v3_2wd_limpio_col_10_pcb": {
       "label": "pcb_v2_jbat_body",
@@ -130,7 +130,7 @@
       "raw_mass_g": 1.15,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_10_pcb.stl",
-      "mass_g": 1.74
+      "mass_g": 1.56
     },
     "v3_2wd_limpio_col_11_pcb": {
       "label": "pcb_v2_mp1584_pcb",
@@ -141,7 +141,7 @@
       "raw_mass_g": 1.11,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_11_pcb.stl",
-      "mass_g": 1.68
+      "mass_g": 1.5
     },
     "v3_2wd_limpio_col_12_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -152,7 +152,7 @@
       "raw_mass_g": 2.02,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_12_pcb.stl",
-      "mass_g": 3.06
+      "mass_g": 2.73
     },
     "v3_2wd_limpio_col_13_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -163,7 +163,20 @@
       "raw_mass_g": 2.02,
       "tris": 12,
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_13_pcb.stl",
-      "mass_g": 3.06
+      "mass_g": 2.73
+    },
+    "v3_2wd_limpio_col_nose_ballast": {
+      "label": "steel_nose_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "mass_g": 72.0,
+      "tris": 12,
+      "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_nose_ballast.stl"
     }
-  }
+  },
+  "shift_z_mm": -2.5,
+  "nose_ballast_g": 72.0,
+  "base_wheel_d_mm": 32.0,
+  "base_wheel_w_mm": 17.5
 }

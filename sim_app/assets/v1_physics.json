@@ -1,7 +1,7 @@
 {
   "source": "cad/sumo_4wd_minisumo.py (Build123d B-Rep)",
   "y_com_mm": 45.213,
-  "target_body_g": 408.0,
+  "target_body_g": 412.0,
   "raw_brep_est_g": 363.7,
   "mass_scale_factor": 1.122,
   "scaled_body_sum_g": 408.02,
@@ -16,31 +16,31 @@
       "file": "assets/v1_col/v1_col_00_chassis.stl",
       "z_min_mm": 4.0,
       "z_max_mm": 81.0,
-      "mass_g": 91.56
+      "mass_g": 79.44
     },
     "v1_col_01_blade": {
       "label": "front_blade_wedge",
       "category": "blade",
-      "friction": "0.16 0.002 0.0002",
+      "friction": "0.08 0.001 0.0001",
       "vol_cm3": 9.94,
       "raw_mass_g": 12.33,
       "tris": 24,
       "file": "assets/v1_col/v1_col_01_blade.stl",
       "z_min_mm": 1.2,
       "z_max_mm": 26.0,
-      "mass_g": 13.83
+      "mass_g": 12.0
     },
     "v1_col_02_blade": {
       "label": "steel_blade_edge",
       "category": "blade",
-      "friction": "0.15 0.002 0.0002",
+      "friction": "0.08 0.001 0.0001",
       "vol_cm3": 1.01,
       "raw_mass_g": 7.95,
       "tris": 28,
       "file": "assets/v1_col/v1_col_02_blade.stl",
       "z_min_mm": 0.22,
       "z_max_mm": 9.16,
-      "mass_g": 8.92
+      "mass_g": 7.74
     },
     "v1_col_03_motor": {
       "label": "tt_motor_fl",
@@ -52,7 +52,7 @@
       "file": "assets/v1_col/v1_col_03_motor.stl",
       "z_min_mm": 8.5,
       "z_max_mm": 78.0,
-      "mass_g": 49.75
+      "mass_g": 43.16
     },
     "v1_col_04_motor": {
       "label": "tt_motor_rl",
@@ -64,7 +64,7 @@
       "file": "assets/v1_col/v1_col_04_motor.stl",
       "z_min_mm": 8.5,
       "z_max_mm": 78.0,
-      "mass_g": 49.75
+      "mass_g": 43.16
     },
     "v1_col_05_motor": {
       "label": "tt_motor_fr",
@@ -76,7 +76,7 @@
       "file": "assets/v1_col/v1_col_05_motor.stl",
       "z_min_mm": 8.5,
       "z_max_mm": 78.0,
-      "mass_g": 49.75
+      "mass_g": 43.16
     },
     "v1_col_06_motor": {
       "label": "tt_motor_rr",
@@ -88,7 +88,7 @@
       "file": "assets/v1_col/v1_col_06_motor.stl",
       "z_min_mm": 8.5,
       "z_max_mm": 78.0,
-      "mass_g": 49.75
+      "mass_g": 43.16
     },
     "v1_col_07_battery": {
       "label": "lipo_2s_battery",
@@ -100,7 +100,7 @@
       "file": "assets/v1_col/v1_col_07_battery.stl",
       "z_min_mm": 14.0,
       "z_max_mm": 44.0,
-      "mass_g": 62.51
+      "mass_g": 54.23
     },
     "v1_col_08_pcb": {
       "label": "pcb_fr4_base",
@@ -112,7 +112,7 @@
       "file": "assets/v1_col/v1_col_08_pcb.stl",
       "z_min_mm": 81.0,
       "z_max_mm": 82.6,
-      "mass_g": 21.01
+      "mass_g": 18.23
     },
     "v1_col_09_pcb": {
       "label": "mod_esp32_c3_pcb",
@@ -124,7 +124,7 @@
       "file": "assets/v1_col/v1_col_09_pcb.stl",
       "z_min_mm": 91.1,
       "z_max_mm": 92.3,
-      "mass_g": 1.01
+      "mass_g": 0.88
     },
     "v1_col_10_pcb": {
       "label": "mod_tb6612_pcbs",
@@ -136,7 +136,7 @@
       "file": "assets/v1_col/v1_col_10_pcb.stl",
       "z_min_mm": 91.1,
       "z_max_mm": 92.3,
-      "mass_g": 1.03
+      "mass_g": 0.89
     },
     "v1_col_11_pcb": {
       "label": "mod_tb6612_pcbs",
@@ -148,7 +148,7 @@
       "file": "assets/v1_col/v1_col_11_pcb.stl",
       "z_min_mm": 91.1,
       "z_max_mm": 92.3,
-      "mass_g": 1.03
+      "mass_g": 0.89
     },
     "v1_col_12_pcb": {
       "label": "mod_lm2596_pcb",
@@ -160,7 +160,7 @@
       "file": "assets/v1_col/v1_col_12_pcb.stl",
       "z_min_mm": 91.1,
       "z_max_mm": 92.7,
-      "mass_g": 2.99
+      "mass_g": 2.59
     },
     "v1_col_13_pcb": {
       "label": "mod_lm2596_inductor",
@@ -172,7 +172,7 @@
       "file": "assets/v1_col/v1_col_13_pcb.stl",
       "z_min_mm": 92.7,
       "z_max_mm": 98.9,
-      "mass_g": 1.85
+      "mass_g": 1.61
     },
     "v1_col_14_chassis": {
       "label": "caps_bulk_bodies",
@@ -184,7 +184,7 @@
       "file": "assets/v1_col/v1_col_14_chassis.stl",
       "z_min_mm": 82.6,
       "z_max_mm": 94.1,
-      "mass_g": 1.21
+      "mass_g": 1.05
     },
     "v1_col_15_chassis": {
       "label": "caps_bulk_bodies",
@@ -196,7 +196,7 @@
       "file": "assets/v1_col/v1_col_15_chassis.stl",
       "z_min_mm": 82.6,
       "z_max_mm": 94.1,
-      "mass_g": 1.21
+      "mass_g": 1.05
     },
     "v1_col_16_chassis": {
       "label": "conn_jbat_terminal",
@@ -208,7 +208,22 @@
       "file": "assets/v1_col/v1_col_16_chassis.stl",
       "z_min_mm": 82.6,
       "z_max_mm": 92.4,
-      "mass_g": 0.86
+      "mass_g": 0.75
+    },
+    "v1_col_nose_ballast": {
+      "label": "steel_nose_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "mass_g": 58.0,
+      "tris": 12,
+      "file": "assets/v1_col/v1_col_nose_ballast.stl"
     }
-  }
+  },
+  "shift_z_mm": -3.0,
+  "nose_ballast_g": 58.0,
+  "base_wheel_d_mm": 32.0,
+  "base_wheel_w_mm": 16.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null
 }

@@ -27,5 +27,6 @@ build/
 !pcb/sumo_4wd_v1_gerbers.zip
 !pcb_v2/sumo_v2_compact_gerbers.zip
 MUJOCO_LOG.TXT
+*_orig_bak/
 .DS_Store
 Thumbs.db
