@@ -1,0 +1,26 @@
+# Python / build / caches
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# KiCad local session / lock files
+*.kicad_prl
+*-backups/
+fp-info-cache
+*.lck
+~*.lck
+
+# SolidWorks temp lock files
+~$*.SLDPRT
+~$*.SLDASM
+~$*.SLDDRW
+
+# Generated release archives & scratch
+dist/
+*.zip
+!pcb/sumo_4wd_v1_gerbers.zip
+.DS_Store
+Thumbs.db
