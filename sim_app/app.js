@@ -719,10 +719,16 @@ function connectWS() {
         document.getElementById("sc-p1-val").textContent = msg.score.p1;
         document.getElementById("sc-p2-val").textContent = msg.score.p2;
       }
+      if (msg.serial_ports) updateSerialPortsUI(msg.serial_ports, msg.hw?.has_pyserial);
+      if (msg.hw) updateHwUI(msg.hw);
       fillSelects();
       rebuildSlotVisual("p1", localCfg.p1);
       rebuildSlotVisual("p2", localCfg.p2);
       renderRoster();
+    } else if (msg.type === "serial_ports") {
+      updateSerialPortsUI(msg.ports || [], msg.has_pyserial);
+    } else if (msg.type === "hw_status") {
+      updateHwUI(msg.hw);
     } else if (msg.type === "sync_cfg") {
       localCfg.p1 = { ...msg.p1 };
       localCfg.p2 = { ...msg.p2 };
@@ -869,7 +875,15 @@ function applySimState(st) {
     ].join(","));
   }
 
-  if (st.sparks && st.sparks.length) spawnSparks(st.sparks);
+  if (st.hw) updateHwUI(st.hw);
+
+  if (st.sparks && st.sparks.length) {
+    spawnSparks(st.sparks);
+    triggerXboxRumble(0.55, 0.25, 70);
+  }
+  if (st.mode === "bench_push" && (st.push_force_n || 0) > 6.0) {
+    triggerXboxRumble(0.28, 0.10, 45);
+  }
 
   const f1 = updateTelemetryCard("p1", st.p1.tel);
   const f2 = st.solo_mode ? [] : updateTelemetryCard("p2", st.p2.tel);
@@ -953,11 +967,178 @@ document.querySelectorAll(".cam-btn").forEach((b) => {
   });
 });
 
+// ── HARDWARE LOCAL (ESP32-C3 USB SERIAL & WI-FI AP) ──────────────────────
+let hwConnected = false;
+const elHwTransport = document.getElementById("hw-transport");
+const elHwPort = document.getElementById("hw-port");
+const elHwIp = document.getElementById("hw-ip");
+const elHwConn = document.getElementById("btn-hw-conn");
+
+function updateSerialPortsUI(ports, hasPyserial) {
+  if (hasPyserial === false) {
+    elHwPort.innerHTML = `<option value="">Sin pyserial (usa Wi-Fi)</option>`;
+    return;
+  }
+  if (!ports || !ports.length) {
+    elHwPort.innerHTML = `<option value="">Sin COM detectado</option>`;
+    return;
+  }
+  const prev = elHwPort.value;
+  elHwPort.innerHTML = ports.map((p) => `<option value="${p.port}">${p.port} · ${p.desc.slice(0, 18)}</option>`).join("");
+  if (prev && ports.some((p) => p.port === prev)) elHwPort.value = prev;
+}
+
+function updateHwUI(hw) {
+  if (!hw) return;
+  hwConnected = !!hw.connected;
+  const badge = document.getElementById("hw-badge");
+  if (hw.estop && hwConnected) {
+    badge.textContent = "E-STOP"; badge.className = "pill bad";
+  } else if (hwConnected) {
+    badge.textContent = hw.transport === "serial" ? `USB ${hw.target}` : "Wi-Fi AP";
+    badge.className = "pill good";
+  } else {
+    badge.textContent = "Simulador"; badge.className = "pill";
+  }
+  elHwConn.textContent = hwConnected ? "Desconectar" : "Conectar";
+  elHwConn.className = hwConnected ? "btn" : "btn primary";
+  const t = hw.telemetry || {};
+  document.getElementById("hw-vbat").textContent = t.vbat ? `${Number(t.vbat).toFixed(2)} V${t.usb ? " (USB)" : ""}` : "--";
+  document.getElementById("hw-lr").textContent = `${Math.round((t.l || 0) * 100)}% / ${Math.round((t.r || 0) * 100)}%`;
+  document.getElementById("hw-mode").textContent = t.mode || "OFF";
+  document.getElementById("hw-sens").textContent = (t.sl || t.sr) ? `${t.sl} / ${t.sr}` : "--";
+  const errEl = document.getElementById("hw-err");
+  if (hw.error) { errEl.textContent = hw.error; errEl.classList.remove("hidden"); }
+  else { errEl.classList.add("hidden"); }
+}
+
+elHwTransport.addEventListener("change", () => {
+  const isWifi = elHwTransport.value === "wifi";
+  elHwPort.classList.toggle("hidden", isWifi);
+  elHwIp.classList.toggle("hidden", !isWifi);
+  elHwTransport.blur();
+});
+document.getElementById("btn-hw-scan").addEventListener("click", () => sendMsg({ type: "hw_list_ports" }));
+elHwConn.addEventListener("click", () => {
+  if (hwConnected) {
+    sendMsg({ type: "hw_disconnect" });
+  } else {
+    const tr = elHwTransport.value;
+    const tgt = tr === "wifi" ? elHwIp.value.trim() : elHwPort.value;
+    sendMsg({ type: "hw_connect", transport: tr, target: tgt, baud: 115200 });
+  }
+});
+document.getElementById("btn-hw-rc").addEventListener("click", () => sendMsg({ type: "hw_mode", mode: "rc" }));
+document.getElementById("btn-hw-auto").addEventListener("click", () => sendMsg({ type: "hw_mode", mode: "auto" }));
+document.getElementById("btn-hw-estop").addEventListener("click", () => {
+  sendMsg({ type: "hw_estop" });
+  triggerXboxRumble(0.9, 0.5, 160);
+});
+
+// ── CONTROLES XBOX REALES (GAMEPAD API + RUMBLE + ARCADE / TANK) ─────────
+let xboxDriveMode = "arcade"; // arcade | tank
+let xboxDeadzone = 0.12;
+const xboxPrevBtns = [new Array(17).fill(false), new Array(17).fill(false)];
+let xboxActiveWasDriving = false;
+let lastRumbleMs = 0;
+
+document.getElementById("btn-xbox-drive").addEventListener("click", () => {
+  xboxDriveMode = xboxDriveMode === "arcade" ? "tank" : "arcade";
+  document.getElementById("btn-xbox-drive").textContent = xboxDriveMode === "arcade" ? "Modo: Arcade" : "Modo: Tank";
+});
+document.getElementById("xbox-dz").addEventListener("input", (e) => {
+  xboxDeadzone = parseFloat(e.target.value) || 0.12;
+  document.getElementById("lbl-dz").textContent = xboxDeadzone.toFixed(2);
+});
+
+function dzCurve(val, dz) {
+  if (Math.abs(val) < dz) return 0;
+  const s = (Math.abs(val) - dz) / (1 - dz);
+  return Math.sign(val) * (0.45 * s + 0.55 * s * s);
+}
+
+function readPadDrive(pad) {
+  const lt = pad.buttons[6]?.value || 0;
+  const rt = pad.buttons[7]?.value || 0;
+  if (xboxDriveMode === "tank") {
+    const l = dzCurve(-(pad.axes[1] || 0), xboxDeadzone);
+    const r = dzCurve(-(pad.axes[3] || 0), xboxDeadzone);
+    return [l, r, pad.axes[0] || 0, pad.axes[1] || 0];
+  }
+  let fwd = dzCurve(-(pad.axes[1] || 0), xboxDeadzone);
+  if (Math.abs(rt - lt) > 0.04) fwd = Math.max(-1, Math.min(1, fwd + (rt - lt)));
+  const steer = dzCurve(pad.axes[0] || 0, xboxDeadzone) || dzCurve(pad.axes[2] || 0, xboxDeadzone);
+  return [Math.max(-1, Math.min(1, fwd + steer * 0.9)), Math.max(-1, Math.min(1, fwd - steer * 0.9)), steer, -fwd];
+}
+
+function triggerXboxRumble(strong = 0.5, weak = 0.2, durationMs = 70) {
+  const now = performance.now();
+  if (now - lastRumbleMs < 90) return;
+  lastRumbleMs = now;
+  const pads = navigator.getGamepads ? navigator.getGamepads() : [];
+  for (const pad of pads) {
+    if (pad && pad.vibrationActuator && pad.vibrationActuator.playEffect) {
+      pad.vibrationActuator.playEffect("dual-rumble", {
+        startDelay: 0, duration: durationMs, strongMagnitude: strong, weakMagnitude: weak,
+      }).catch(() => {});
+    }
+  }
+}
+
+function pollXboxGamepads() {
+  const pads = navigator.getGamepads ? Array.from(navigator.getGamepads()).filter(Boolean) : [];
+  const statusEl = document.getElementById("xbox-status");
+  const dotEl = document.getElementById("stick-dot");
+
+  if (!pads.length) {
+    statusEl.textContent = "Sin detectar";
+    statusEl.className = "pill";
+    dotEl.style.left = "50%"; dotEl.style.top = "50%";
+    if (xboxActiveWasDriving) { xboxActiveWasDriving = false; pushDrive(); }
+    return null;
+  }
+
+  statusEl.textContent = pads.length > 1 ? `2 Conectados` : `Conectado · J1`;
+  statusEl.className = "pill good";
+
+  let l1 = 0, r1 = 0, l2 = 0, r2 = 0, sx = 0, sy = 0;
+  pads.slice(0, 2).forEach((pad, idx) => {
+    const prev = xboxPrevBtns[idx];
+    const pressed = (b) => !!pad.buttons[b]?.pressed && !prev[b];
+
+    if (idx === 0) {
+      const [dl, dr, vx, vy] = readPadDrive(pad);
+      l1 = dl; r1 = dr; sx = vx; sy = vy;
+      if (pressed(0)) sendMsg({ type: "wings", open: !wingsOpenUI });          // A: Alas Mark 8.4
+      if (pressed(1)) { sendMsg({ type: "hw_estop" }); l1 = r1 = 0; triggerXboxRumble(0.9, 0.4, 150); } // B: E-STOP
+      if (pressed(2)) { resetScope(); sendMsg({ type: "plug_test" }); }        // X: Choque Inversión
+      if (pressed(3)) { resetScope(); sendMsg({ type: "reset" }); }            // Y: Nuevo Round
+      if (pressed(4) || pressed(5)) {                                          // LB/RB: Arcade/Tank
+        xboxDriveMode = xboxDriveMode === "arcade" ? "tank" : "arcade";
+        document.getElementById("btn-xbox-drive").textContent = xboxDriveMode === "arcade" ? "Modo: Arcade" : "Modo: Tank";
+      }
+      if (pressed(9)) sendMsg({ type: "pause" });                              // Start: Pausa
+    } else {
+      const [dl, dr] = readPadDrive(pad);
+      l2 = dl; r2 = dr;
+    }
+    for (let b = 0; b < prev.length; b++) prev[b] = !!pad.buttons[b]?.pressed;
+  });
+
+  dotEl.style.left = `${50 + sx * 36}%`;
+  dotEl.style.top = `${50 + sy * 36}%`;
+  const active = Math.abs(l1) > 0.01 || Math.abs(r1) > 0.01 || Math.abs(l2) > 0.01 || Math.abs(r2) > 0.01;
+  return { active, l1, r1, l2, r2 };
+}
+
+window.addEventListener("gamepadconnected", () => pollXboxGamepads());
+window.addEventListener("gamepaddisconnected", () => pollXboxGamepads());
+
 // ── TECLADO CON HIGHLIGHT VISUAL ─────────────────────────────────────────
 const keys = new Set();
 let btnDir = null;
 
-function pushDrive() {
+function pushDrive(xboxCmd = null) {
   let l1 = 0, r1 = 0, l2 = 0, r2 = 0;
   if (keys.has("KeyW") || btnDir === "F") { l1 += 1; r1 += 1; }
   if (keys.has("KeyS") || btnDir === "B") { l1 -= 1; r1 -= 1; }
@@ -968,6 +1149,11 @@ function pushDrive() {
   if (keys.has("ArrowLeft"))  { l2 -= 0.85; r2 += 0.85; }
   if (keys.has("ArrowRight")) { l2 += 0.85; r2 -= 0.85; }
 
+  if (xboxCmd) {
+    if (Math.abs(l1) < 0.01 && Math.abs(r1) < 0.01) { l1 = xboxCmd.l1; r1 = xboxCmd.r1; }
+    if (Math.abs(l2) < 0.01 && Math.abs(r2) < 0.01) { l2 = xboxCmd.l2; r2 = xboxCmd.r2; }
+  }
+
   document.querySelectorAll(".pad-btn[data-key]").forEach((btn) => {
     btn.classList.toggle("active", keys.has(btn.dataset.key));
   });
@@ -977,6 +1163,12 @@ function pushDrive() {
 
 window.addEventListener("keydown", (e) => {
   if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) e.preventDefault();
+  if (e.code === "Escape") {
+    sendMsg({ type: "hw_estop" });
+    keys.clear();
+    pushDrive();
+    return;
+  }
   if (e.code === "Space" && !e.repeat) {
     sendMsg({ type: "wings", open: !wingsOpenUI });
     return;
@@ -1007,11 +1199,20 @@ if (typeof ResizeObserver !== "undefined") new ResizeObserver(onResize).observe(
 onResize();
 
 let prevAnimT = performance.now();
+let lastXboxSendMs = 0;
 function animate() {
   requestAnimationFrame(animate);
   const now = performance.now();
   const dt = Math.min(0.05, (now - prevAnimT) * 0.001);
   prevAnimT = now;
+
+  // Poll real Xbox controllers at 60 FPS, stream commands at ~25 Hz
+  const xb = pollXboxGamepads();
+  if (xb && (xb.active || xboxActiveWasDriving) && (now - lastXboxSendMs) >= 40) {
+    lastXboxSendMs = now;
+    xboxActiveWasDriving = xb.active;
+    pushDrive(xb);
+  }
 
   updateSparks(dt);
 
