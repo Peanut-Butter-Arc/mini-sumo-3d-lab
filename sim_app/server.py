@@ -90,6 +90,25 @@ V2_COL_DIR = str((APP_DIR / "assets" / "v2_col").resolve()).replace("\\", "/")
 M84_META = json.loads((APP_DIR / "assets" / "mark84_physics.json").read_text(encoding="utf-8"))
 M84_COL_DIR = str((APP_DIR / "assets" / "mark84_col").resolve()).replace("\\", "/")
 
+
+def _load_opt_meta(name: str):
+    p = APP_DIR / "assets" / f"{name}_physics.json"
+    cdir = str((APP_DIR / "assets" / f"{name}_col").resolve()).replace("\\", "/")
+    return (json.loads(p.read_text(encoding="utf-8")), cdir) if p.exists() else (None, cdir)
+
+
+V3_LIMPIO_META, V3_LIMPIO_COL_DIR = _load_opt_meta("v3_2wd_limpio")
+V3_ALAS_META, V3_ALAS_COL_DIR = _load_opt_meta("v3_2wd_alas")
+V3_ARRIBA_META, V3_ARRIBA_COL_DIR = _load_opt_meta("v3_2wd_arriba")
+V3_GARRAS_META, V3_GARRAS_COL_DIR = _load_opt_meta("v3_4wd_garras")
+
+V3_META_MAP = {
+    "v3_2wd_limpio": (V3_LIMPIO_META, V3_LIMPIO_COL_DIR),
+    "v3_2wd_alas":   (V3_ALAS_META,   V3_ALAS_COL_DIR),
+    "v3_2wd_arriba": (V3_ARRIBA_META, V3_ARRIBA_COL_DIR),
+    "v3_4wd_garras": (V3_GARRAS_META, V3_GARRAS_COL_DIR),
+}
+
 SOLO_MODES = ("solo_p1", "bench_push", "bench_accel", "bench_wings")
 
 mimetypes.add_type("model/gltf-binary", ".glb")
@@ -191,6 +210,115 @@ ROBOT_SPECS = {
         "axles": [[-0.03558, +1], [-0.03558, -1]],
         "accent": "#f97316",
         "stats": {"traccion": 90, "empuje": 92, "velocidad": 90, "estabilidad": 84, "eficiencia": 68},
+    },
+    "v3_2wd_limpio": {
+        "label": "V3 · 2WD Limpio",
+        "short": "V3 Limpio",
+        "source": "PCB V2 94×36",
+        "desc": "Cuña 20° ultraligera sin brazos ni servo; máximo lastre bajo y velocidad.",
+        "glb": "./assets/v3_2wd_limpio_body.glb",
+        "flipper_glb": None,
+        "thumb": "./assets/thumb_v3_2wd_limpio.png",
+        "num_motors": 2,
+        "parallel_tb_ch": True,
+        "chassis_half_w_mm": 32.5,
+        "base_wheel_d_mm": 40.0,
+        "base_wheel_w_mm": 16.0,
+        "base_blade_gap_mm": 0.18,
+        "base_wheel_g": 14.0,
+        "default_ballast_g": 14.0,
+        "body_g": 405.0,
+        "default_motor": "tt_1_48",
+        "default_compound": "silicone_20a",
+        "axles": [[-0.0177, +1], [-0.0177, -1]],
+        "accent": "#38bdf8",
+        "wing_axis": None,
+        "wing_max_deg": 0.0,
+        "stats": {"traccion": 88, "empuje": 90, "velocidad": 80, "estabilidad": 96, "eficiencia": 95},
+    },
+    "v3_2wd_alas": {
+        "label": "V3 · 2WD Alas",
+        "short": "V3 Alas",
+        "source": "PCB V2 + MG90S",
+        "desc": "2WD con PCB V2 y 4 engranes en eje Z; despliega 2 alas laterales hasta 133 mm.",
+        "glb": "./assets/v3_2wd_alas_body.glb",
+        "wing_r_glb": "./assets/v3_2wd_alas_wing_r.glb",
+        "wing_l_glb": "./assets/v3_2wd_alas_wing_l.glb",
+        "pivot_r_m": (V3_ALAS_META["pivot_r_m"] if V3_ALAS_META else [0.0455, -0.018, 0.0318]),
+        "pivot_l_m": (V3_ALAS_META["pivot_l_m"] if V3_ALAS_META else [0.0455, 0.018, 0.0318]),
+        "wing_axis": "z",
+        "wing_max_deg": 62.0,
+        "thumb": "./assets/thumb_v3_2wd_alas.png",
+        "num_motors": 2,
+        "parallel_tb_ch": True,
+        "chassis_half_w_mm": 32.5,
+        "base_wheel_d_mm": 40.0,
+        "base_wheel_w_mm": 16.0,
+        "base_blade_gap_mm": 0.18,
+        "base_wheel_g": 14.0,
+        "default_ballast_g": 14.0,
+        "body_g": 438.0,
+        "default_motor": "tt_1_48",
+        "default_compound": "silicone_20a",
+        "axles": [[-0.0190, +1], [-0.0190, -1]],
+        "accent": "#06b6d4",
+        "stats": {"traccion": 84, "empuje": 88, "velocidad": 74, "estabilidad": 92, "eficiencia": 86},
+    },
+    "v3_2wd_arriba": {
+        "label": "V3 · Brazos Arriba",
+        "short": "V3 Arriba",
+        "source": "PCB V2 + MG90S",
+        "desc": "Brazos verticales con 4 engranes (eje Y) que bajan 2 cuchillas laterales (152 mm).",
+        "glb": "./assets/v3_2wd_arriba_body.glb",
+        "wing_r_glb": "./assets/v3_2wd_arriba_wing_r.glb",
+        "wing_l_glb": "./assets/v3_2wd_arriba_wing_l.glb",
+        "pivot_r_m": (V3_ARRIBA_META["pivot_r_m"] if V3_ARRIBA_META else [0.0468, -0.018, 0.0335]),
+        "pivot_l_m": (V3_ARRIBA_META["pivot_l_m"] if V3_ARRIBA_META else [0.0468, 0.018, 0.0335]),
+        "wing_axis": "x",
+        "wing_max_deg": 90.0,
+        "thumb": "./assets/thumb_v3_2wd_arriba.png",
+        "num_motors": 2,
+        "parallel_tb_ch": True,
+        "chassis_half_w_mm": 32.5,
+        "base_wheel_d_mm": 40.0,
+        "base_wheel_w_mm": 16.0,
+        "base_blade_gap_mm": 0.18,
+        "base_wheel_g": 14.0,
+        "default_ballast_g": 14.0,
+        "body_g": 442.0,
+        "default_motor": "tt_1_48",
+        "default_compound": "silicone_20a",
+        "axles": [[-0.0200, +1], [-0.0200, -1]],
+        "accent": "#a855f7",
+        "stats": {"traccion": 83, "empuje": 89, "velocidad": 72, "estabilidad": 88, "eficiencia": 84},
+    },
+    "v3_4wd_garras": {
+        "label": "V3 · 4WD Garras",
+        "short": "V3 Garras",
+        "source": "PCB V2 + MG90S",
+        "desc": "4WD con PCB V2 y garras largas de 54 mm (5 dientes) para atrapar rivales chicos.",
+        "glb": "./assets/v3_4wd_garras_body.glb",
+        "wing_r_glb": "./assets/v3_4wd_garras_wing_r.glb",
+        "wing_l_glb": "./assets/v3_4wd_garras_wing_l.glb",
+        "pivot_r_m": (V3_GARRAS_META["pivot_r_m"] if V3_GARRAS_META else [0.0430, -0.018, 0.0467]),
+        "pivot_l_m": (V3_GARRAS_META["pivot_l_m"] if V3_GARRAS_META else [0.0430, 0.018, 0.0467]),
+        "wing_axis": "z",
+        "wing_max_deg": 106.0,
+        "thumb": "./assets/thumb_v3_4wd_garras.png",
+        "num_motors": 4,
+        "parallel_tb_ch": False,
+        "chassis_half_w_mm": 34.0,
+        "base_wheel_d_mm": 40.0,
+        "base_wheel_w_mm": 14.5,
+        "base_blade_gap_mm": 0.22,
+        "base_wheel_g": 12.0,
+        "default_ballast_g": 9.0,
+        "body_g": 415.0,
+        "default_motor": "tt_1_48",
+        "default_compound": "silicone_20a",
+        "axles": [[0.0213, +1], [-0.0217, +1], [0.0213, -1], [-0.0217, -1]],
+        "accent": "#f43f5e",
+        "stats": {"traccion": 92, "empuje": 86, "velocidad": 70, "estabilidad": 74, "eficiencia": 60},
     },
 }
 
@@ -473,6 +601,45 @@ def _robot_body_xml(slot: str, cfg: RobotCfg, pos_str: str, yaw_deg: float) -> t
             f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" pos="0 0 {dz:.5f}" mass="{v["mass_g"]*0.001*cfg.mass_scale:.5f}" priority="1" friction="{v["friction"]}"/>'
             for k, v in cm.items()
         )
+    elif cfg.archetype in V3_META_MAP:
+        meta, cdir = V3_META_MAP[cfg.archetype]
+        cm = meta["collision_meshes"]
+        mesh_asset = "\n        ".join(
+            f'<mesh name="{slot}_{k}" file="{cdir}/{k}.stl"/>' for k in cm
+        )
+        b_lines, wr_lines, wl_lines = [], [], []
+        for k, info in cm.items():
+            mkg = info["mass_g"] * 0.001 * cfg.mass_scale
+            fri = info["friction"]
+            grp = info.get("group", "body")
+            if grp == "body":
+                b_lines.append(f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" pos="0 0 {dz:.5f}" mass="{mkg:.5f}" priority="1" friction="{fri}"/>')
+            elif grp == "wing_r":
+                wr_lines.append(f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" mass="{mkg:.5f}" priority="1" friction="{fri}"/>')
+            elif grp == "wing_l":
+                wl_lines.append(f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" mass="{mkg:.5f}" priority="1" friction="{fri}"/>')
+        body_geoms = "\n        ".join(b_lines)
+        w_axis = meta.get("wing_axis")
+        if w_axis and wr_lines and wl_lines:
+            ax_vec = "1 0 0" if w_axis == "x" else ("0 1 0" if w_axis == "y" else "0 0 1")
+            max_deg = float(meta.get("wing_max_deg", 90.0))
+            max_rad = math.radians(max_deg)
+            pr = meta["pivot_r_m"]
+            pl = meta["pivot_l_m"]
+            stall = float(meta.get("servo_stall_nm", 0.177))
+            extra_bodies = f"""
+      <body name="{slot}_wing_r" pos="{pr[0]:.5f} {pr[1]:.5f} {pr[2]+dz:.5f}">
+        <joint name="{slot}_wr_j" type="hinge" axis="{ax_vec}" limited="true" range="0 {max_deg:.1f}" damping="0.008" armature="0.00015"/>
+        {' '.join(wr_lines)}
+      </body>
+      <body name="{slot}_wing_l" pos="{pl[0]:.5f} {pl[1]:.5f} {pl[2]+dz:.5f}">
+        <joint name="{slot}_wl_j" type="hinge" axis="{ax_vec}" limited="true" range="-{max_deg:.1f} 0" damping="0.008" armature="0.00015"/>
+        {' '.join(wl_lines)}
+      </body>"""
+            eq_xml = f'<joint joint1="{slot}_wr_j" joint2="{slot}_wl_j" polycoef="0 -1 0 0 0"/>'
+            extra_acts = f"""
+    <position name="{slot}_servo_r" joint="{slot}_wr_j" kp="2.5" kv="0.12" forcerange="-{stall:.3f} {stall:.3f}" ctrlrange="0 {max_rad:.4f}"/>
+    <position name="{slot}_servo_l" joint="{slot}_wl_j" kp="2.5" kv="0.12" forcerange="-{stall:.3f} {stall:.3f}" ctrlrange="-{max_rad:.4f} 0"/>"""
     else:  # mark84 — 100% SolidWorks STEP convex-hull multi-body rig!
         cm = M84_META["collision_meshes"]
         mesh_asset = "\n        ".join(
@@ -583,8 +750,8 @@ def build_xml(c1: RobotCfg, c2: RobotCfg, mode: str = "auto") -> str:
 # ── SIMULATOR ENGINE ─────────────────────────────────────────────────────
 class SumoSimEngine:
     def __init__(self):
-        self.cfg1 = make_cfg_for_archetype("mark84")
-        self.cfg2 = make_cfg_for_archetype("v2")
+        self.cfg1 = make_cfg_for_archetype("v3_4wd_garras" if V3_GARRAS_META else "mark84")
+        self.cfg2 = make_cfg_for_archetype("mark84")
         self.mode = "auto"      # auto | manual_p1 | manual_p2 | pvp | solo_p1
         self.paused = False
         self.wings_open = True
@@ -803,13 +970,16 @@ class SumoSimEngine:
                     self.data.ctrl[aid] = tau1[idx_a]
                 for idx_a, aid in enumerate(self.act_w2):
                     self.data.ctrl[aid] = tau2[idx_a]
-                wing_tgt = math.radians(90.0) if (self.wings_open and self.t_sim >= 0.12) else 0.0
                 if self.w_ids1:
-                    self.data.ctrl[self.w_ids1["a_r"]] = wing_tgt
-                    self.data.ctrl[self.w_ids1["a_l"]] = -wing_tgt
+                    wmax1 = math.radians(float(self.cfg1.spec().get("wing_max_deg", 90.0)))
+                    wt1 = wmax1 if (self.wings_open and self.t_sim >= 0.12) else 0.0
+                    self.data.ctrl[self.w_ids1["a_r"]] = wt1
+                    self.data.ctrl[self.w_ids1["a_l"]] = -wt1
                 if self.w_ids2:
-                    self.data.ctrl[self.w_ids2["a_r"]] = wing_tgt
-                    self.data.ctrl[self.w_ids2["a_l"]] = -wing_tgt
+                    wmax2 = math.radians(float(self.cfg2.spec().get("wing_max_deg", 90.0)))
+                    wt2 = wmax2 if (self.wings_open and self.t_sim >= 0.12) else 0.0
+                    self.data.ctrl[self.w_ids2["a_r"]] = wt2
+                    self.data.ctrl[self.w_ids2["a_l"]] = -wt2
                 mujoco.mj_step(self.model, self.data)
                 if self.mode == "bench_push":
                     f_acc += self._measure_load_cell_n()

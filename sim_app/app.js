@@ -292,7 +292,10 @@ function renderCardPortrait(arch) {
   const off = portraitRenderer;
 
   const sc = new THREE.Scene();
-  const bgMap = { v1: 0x1b151a, v2: 0x101e23, mark84: 0x201711 };
+  const bgMap = {
+    v1: 0x1b151a, v2: 0x101e23, mark84: 0x201711,
+    v3_2wd_limpio: 0x0f1f2d, v3_2wd_alas: 0x0e2126, v3_2wd_arriba: 0x1d1429, v3_4wd_garras: 0x24131a,
+  };
   sc.background = new THREE.Color(bgMap[arch] || 0x111824);
   sc.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.3));
   const dl = new THREE.DirectionalLight(0xffffff, 2.0);
@@ -305,16 +308,18 @@ function renderCardPortrait(arch) {
   const root = new THREE.Group();
   root.rotation.x = -Math.PI / 2;
   root.add(bodyCache[arch].clone());
+  const wAxis = sp.wing_axis || "x";
+  const demoAng = sp.wing_max_deg ? Math.min(1.05, (sp.wing_max_deg * Math.PI / 180.0) * 0.65) : 0.72;
   if (sp.wing_r_glb && wingRCache[arch]) {
     const wr = wingRCache[arch].clone();
     wr.position.set(...sp.pivot_r_m);
-    wr.rotation.x = 0.72; // desplegada lateralmente ~41° hacia afuera (-Y)
+    wr.rotation[wAxis] = demoAng;
     root.add(wr);
   }
   if (sp.wing_l_glb && wingLCache[arch]) {
     const wl = wingLCache[arch].clone();
     wl.position.set(...sp.pivot_l_m);
-    wl.rotation.x = -0.72; // desplegada lateralmente ~41° hacia afuera (+Y)
+    wl.rotation[wAxis] = -demoAng;
     root.add(wl);
   }
   const r = sp.base_wheel_d_mm * 0.0005;
@@ -343,11 +348,14 @@ function renderCardPortrait(arch) {
   if (arch === "mark84") {
     cam.position.set(0.24, 0.16, 0.24);
     cam.lookAt(0.0, 0.055, 0.0);
-  } else if (arch === "v1") {
-    cam.position.set(0.20, 0.13, 0.19);
+  } else if (arch === "v1" || arch === "v3_4wd_garras") {
+    cam.position.set(0.23, 0.15, 0.22);
     cam.lookAt(0.0, 0.048, 0.0);
+  } else if (arch === "v3_2wd_arriba") {
+    cam.position.set(0.24, 0.15, 0.22);
+    cam.lookAt(0.0, 0.042, 0.0);
   } else {
-    cam.position.set(0.19, 0.12, 0.18);
+    cam.position.set(0.20, 0.12, 0.19);
     cam.lookAt(0.0, 0.032, 0.0);
   }
   off.render(sc, cam);
@@ -862,9 +870,12 @@ function applySimState(st) {
     for (let i = 0; i < node.wheels.length && i < sdata.w_ang.length; i++) {
       node.wheels[i].group.rotation.y = sdata.w_ang[i];
     }
-    // Articulaciones físicas REALES de MuJoCo (eje X, engranes acoplados + servo MG90S!)
-    node.wingRAnchor.rotation.x = sdata.wing_r_ang || 0;
-    node.wingLAnchor.rotation.x = sdata.wing_l_ang || 0;
+    // Articulaciones físicas REALES de MuJoCo (eje X o Z según arquetipo, + servo MG90S!)
+    const wAxis = catalog.archetypes[sdata.cfg.archetype]?.wing_axis || "x";
+    node.wingRAnchor.rotation.set(0, 0, 0);
+    node.wingLAnchor.rotation.set(0, 0, 0);
+    node.wingRAnchor.rotation[wAxis] = sdata.wing_r_ang || 0;
+    node.wingLAnchor.rotation[wAxis] = sdata.wing_l_ang || 0;
   }
 
   // Ocultar J2 en modos solo/banco y mostrar accesorios físicos del banco
