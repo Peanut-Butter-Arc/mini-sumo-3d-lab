@@ -1,9 +1,9 @@
 @echo off
 setlocal enabledelayedexpansion
-title Mini-Sumo 3D Lab v3 (MuJoCo + Three.js)
+title Mini-Sumo 3D Lab v3.1 (Xbox + Hardware Local + MuJoCo)
 
 set "PORT=8765"
-set "URL=http://127.0.0.1:%PORT%/?v=8"
+set "URL=http://127.0.0.1:%PORT%/?v=9"
 
 netstat -ano | findstr ":%PORT% " | findstr "LISTENING" >nul
 if %errorlevel%==0 (
@@ -53,27 +53,35 @@ if not defined PY_EXE (
   exit /b 1
 )
 
-REM 4. Verificar si mujoco/websockets/numpy ya estan instalados; si no, crear .venv local
-"%PY_EXE%" -c "import mujoco, websockets, numpy" >nul 2>&1
+REM 4. Verificar dependencias; si falta alguna, instalar en .venv local (pyserial opcional pero recomendado)
+"%PY_EXE%" -c "import mujoco, websockets, numpy, serial" >nul 2>&1
 if not %errorlevel%==0 (
-  echo [SETUP] Primera ejecucion: creando entorno .venv e instalando MuJoCo, websockets y numpy...
-  "%PY_EXE%" -m venv "%~dp0.venv"
-  if not %errorlevel%==0 (
-    echo [ERROR] No se pudo crear el entorno virtual.
-    pause
-    exit /b 1
-  )
-  set "PY_EXE=%~dp0.venv\Scripts\python.exe"
-  "%PY_EXE%" -m pip install --upgrade pip
-  "%PY_EXE%" -m pip install -r "%~dp0requirements.txt"
-  if not %errorlevel%==0 (
-    echo [ERROR] Fallo la instalacion de dependencias.
-    pause
-    exit /b 1
+  "%PY_EXE%" -c "import mujoco, websockets, numpy" >nul 2>&1
+  if not !errorlevel!==0 (
+    echo [SETUP] Primera ejecucion: creando entorno .venv e instalando MuJoCo, websockets, numpy y pyserial...
+    "%PY_EXE%" -m venv "%~dp0.venv"
+    if not !errorlevel!==0 (
+      echo [ERROR] No se pudo crear el entorno virtual.
+      pause
+      exit /b 1
+    )
+    set "PY_EXE=%~dp0.venv\Scripts\python.exe"
+    "!PY_EXE!" -m pip install --upgrade pip
+    "!PY_EXE!" -m pip install -r "%~dp0requirements.txt"
+    if not !errorlevel!==0 (
+      echo [ERROR] Fallo la instalacion de dependencias.
+      pause
+      exit /b 1
+    )
+  ) else (
+    echo [INFO] Instalando pyserial para soporte USB Serial ESP32-C3...
+    "%PY_EXE%" -m pip install "pyserial>=3.5" >nul 2>&1
   )
 )
 
 echo [OK] Usando Python: %PY_EXE%
+echo [OK] Controles Xbox: conecta por USB o Bluetooth y presiona cualquier boton en la pagina.
+echo [OK] Hardware Local: conecta tu ESP32-C3 por USB Serial (115200) o Wi-Fi AP (192.168.4.1).
 echo [OK] Abriendo %URL% ...
 start "" "%URL%"
 "%PY_EXE%" -u "%~dp0server.py"

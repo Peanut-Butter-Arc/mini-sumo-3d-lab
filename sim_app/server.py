@@ -33,6 +33,8 @@ import mujoco
 import numpy as np
 import websockets
 
+from hardware_bridge import HAS_PYSERIAL, HardwareBridge, list_serial_ports
+
 APP_DIR = Path(__file__).resolve().parent
 HTTP_PORT = 8765
 WS_PORT = 8766
@@ -876,9 +878,11 @@ def start_http_server() -> None:
 
 async def main() -> None:
     engine = SumoSimEngine()
+    hw = HardwareBridge()
     t_http = threading.Thread(target=start_http_server, daemon=True)
     t_http.start()
     print(f"Simulador Mini-Sumo 3D listo -> http://127.0.0.1:{HTTP_PORT}  (WS :{WS_PORT})")
+    print(f"Puente Hardware Local -> pyserial={'OK' if HAS_PYSERIAL else 'NO (solo Wi-Fi AP)'}")
 
     clients: set = set()
 
@@ -907,6 +911,8 @@ async def main() -> None:
                 "mode": engine.mode,
                 "wings_open": engine.wings_open,
                 "sim_speed": engine.sim_speed,
+                "hw": hw.snapshot(),
+                "serial_ports": list_serial_ports(),
             }))
             async for raw in ws:
                 try:
@@ -915,8 +921,14 @@ async def main() -> None:
                     continue
                 tp = msg.get("type")
                 if tp == "cmd":
-                    engine.cmd_p1 = (float(msg.get("l1", 0.0)), float(msg.get("r1", 0.0)))
-                    engine.cmd_p2 = (float(msg.get("l2", 0.0)), float(msg.get("r2", 0.0)))
+                    l1 = float(msg.get("l1", 0.0))
+                    r1 = float(msg.get("r1", 0.0))
+                    l2 = float(msg.get("l2", 0.0))
+                    r2 = float(msg.get("r2", 0.0))
+                    engine.cmd_p1 = (l1, r1)
+                    engine.cmd_p2 = (l2, r2)
+                    if hw.enabled:
+                        hw.set_drive(l1, r1)
                 elif tp == "mode":
                     m = msg.get("mode", "auto")
                     if m in ("auto", "manual_p1", "manual_p2", "pvp") or m in SOLO_MODES:
@@ -946,6 +958,21 @@ async def main() -> None:
                     engine.paused = bool(msg.get("paused", not engine.paused))
                 elif tp == "wings":
                     engine.wings_open = bool(msg.get("open", not engine.wings_open))
+                elif tp == "hw_list_ports":
+                    await ws.send(json.dumps({"type": "serial_ports", "ports": list_serial_ports(), "has_pyserial": HAS_PYSERIAL}))
+                elif tp == "hw_connect":
+                    snap = hw.connect(msg.get("transport", "wifi"), msg.get("target", ""), int(msg.get("baud", 115200)))
+                    await broadcast({"type": "hw_status", "hw": snap})
+                elif tp == "hw_disconnect":
+                    snap = hw.disconnect()
+                    await broadcast({"type": "hw_status", "hw": snap})
+                elif tp == "hw_mode":
+                    hw.set_mode(msg.get("mode", "stop"))
+                    await broadcast({"type": "hw_status", "hw": hw.snapshot()})
+                elif tp == "hw_estop":
+                    hw.trigger_estop()
+                    engine.cmd_p1 = (0.0, 0.0)
+                    await broadcast({"type": "hw_status", "hw": hw.snapshot()})
                 elif tp == "plug_test":
                     engine.paused = False
                     engine.rebuild(reset_score=False)
@@ -975,12 +1002,16 @@ async def main() -> None:
             t0 = time.perf_counter()
             if clients:
                 state = engine.step_frame(0.025)
+                state["hw"] = hw.snapshot()
                 await broadcast(state)
             dt = time.perf_counter() - t0
             await asyncio.sleep(max(0.004, 0.025 - dt))
 
-    async with websockets.serve(ws_handler, "127.0.0.1", WS_PORT, ping_interval=20, ping_timeout=30):
-        await sim_loop()
+    try:
+        async with websockets.serve(ws_handler, "127.0.0.1", WS_PORT, ping_interval=20, ping_timeout=30):
+            await sim_loop()
+    finally:
+        hw.disconnect()
 
 
 if __name__ == "__main__":
