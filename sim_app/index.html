@@ -6,8 +6,8 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Mini-Sumo 3D Lab v3.0 — SolidWorks Fiel, Banco de Pruebas & Calibración</title>
-  <link rel="stylesheet" href="style.css?v=20261221_v8">
+  <title>Mini-Sumo 3D Lab v3.1 — Xbox, Hardware Local & MuJoCo 4.2.0</title>
+  <link rel="stylesheet" href="style.css?v=20261221_v9b">
 </head>
 <body>
   <header class="topbar">
@@ -208,7 +208,53 @@
           <button class="pad-btn" data-dir="R" data-key="KeyD">► D</button>
           <div></div><button class="pad-btn" data-dir="B" data-key="KeyS">▼ S</button><div></div>
         </div>
-        <p class="hint">En <b>2 Jugadores</b>, J2 usa las <b>Flechas</b>.</p>
+        <p class="hint">En <b>2 Jugadores</b>, J2 usa las <b>Flechas</b> o un 2º control Xbox.</p>
+
+        <div class="xbox-box">
+          <div class="card-head">
+            <span class="xbox-title">🎮 Control Xbox</span>
+            <span id="xbox-status" class="pill">Sin detectar</span>
+          </div>
+          <div class="xbox-row">
+            <button id="btn-xbox-drive" class="mini-btn" type="button" title="Alternar Arcade / Tanque (LB/RB)">Modo: Arcade</button>
+            <div class="stick-viz" title="Eje analógico J1">
+              <div id="stick-dot" class="stick-dot"></div>
+            </div>
+            <label class="xbox-dz">DZ <span id="lbl-dz">0.12</span><input id="xbox-dz" type="range" min="0.04" max="0.30" step="0.02" value="0.12"></label>
+          </div>
+          <p class="hint xbox-map"><b>A</b> Alas · <b>B</b> E-STOP · <b>X</b> Inversión · <b>Y</b> Round · <b>Start</b> Pausa · <b>LT/RT</b> Reversa/Avance</p>
+        </div>
+      </section>
+
+      <section class="card hw-card">
+        <div class="card-head">
+          <h3>Hardware Real · ESP32-C3</h3>
+          <span id="hw-badge" class="pill">Simulador</span>
+        </div>
+        <div class="grid2">
+          <select id="hw-transport" class="input" autocomplete="off">
+            <option value="serial">USB Serial</option>
+            <option value="wifi">Wi-Fi AP</option>
+          </select>
+          <div class="hw-target-row">
+            <select id="hw-port" class="input" autocomplete="off"></select>
+            <input id="hw-ip" class="input hidden" type="text" value="192.168.4.1" placeholder="192.168.4.1">
+            <button id="btn-hw-scan" class="mini-btn" type="button" title="Refrescar puertos COM">↻</button>
+          </div>
+        </div>
+        <div class="hw-btns">
+          <button id="btn-hw-conn" class="btn primary" type="button">Conectar</button>
+          <button id="btn-hw-rc" class="mini-btn" type="button">RC</button>
+          <button id="btn-hw-auto" class="mini-btn" type="button">AUTO</button>
+          <button id="btn-hw-estop" class="btn danger" type="button" title="Paro de emergencia (Esc / Xbox B)">E-STOP</button>
+        </div>
+        <div id="hw-stats" class="hw-stats">
+          <span>VBAT: <strong id="hw-vbat">--</strong></span>
+          <span>L/R: <strong id="hw-lr">0% / 0%</strong></span>
+          <span>Modo: <strong id="hw-mode">OFF</strong></span>
+          <span>Piso: <strong id="hw-sens">--</strong></span>
+        </div>
+        <div id="hw-err" class="hw-err hidden"></div>
       </section>
 
       <section class="card telemetry p1-card">
@@ -267,6 +313,6 @@
     </aside>
   </main>
 
-  <script type="module" src="app.js?v=20261221_v8"></script>
+  <script type="module" src="app.js?v=20261221_v9"></script>
 </body>
 </html>

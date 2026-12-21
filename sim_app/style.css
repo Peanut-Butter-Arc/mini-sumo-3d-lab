@@ -25,46 +25,50 @@ body {
 }
 
 .topbar {
-  height: 50px;
+  min-height: 48px;
   background: #0d121a;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 12px;
-  gap: 8px;
+  padding: 4px 10px;
+  gap: 6px;
   flex-shrink: 0;
+  overflow-x: auto;
 }
-.brand { display: flex; align-items: center; gap: 8px; }
-.brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--p2); box-shadow: 0 0 10px var(--p2); }
-.brand .sub { color: var(--muted); font-size: 0.72rem; }
+.brand { display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+.brand .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--p2); box-shadow: 0 0 10px var(--p2); }
+.brand .sub { color: var(--muted); font-size: 0.68rem; }
 
 .scoreboard {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #141c27;
   border: 1px solid var(--border);
   border-radius: 9px;
-  padding: 4px 12px;
+  padding: 3px 10px;
   font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
-.sc-name { font-size: 0.76rem; letter-spacing: 0.02em; }
+.sc-name { font-size: 0.74rem; letter-spacing: 0.02em; }
 .sc-name.p1 { color: #fdba74; }
 .sc-name.p2 { color: #5eead4; }
-.sc-num { font-size: 1.05rem; min-width: 18px; text-align: center; font-variant-numeric: tabular-nums; }
-.sc-vs { font-size: 0.65rem; color: var(--muted); padding: 0 2px; }
+.sc-num { font-size: 1.0rem; min-width: 16px; text-align: center; font-variant-numeric: tabular-nums; }
+.sc-vs { font-size: 0.62rem; color: var(--muted); padding: 0 2px; }
 
-.top-actions { display: flex; align-items: center; gap: 6px; }
-.speed-group { display: flex; background: #141c27; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.top-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; white-space: nowrap; }
+.speed-group { display: flex; background: #141c27; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; flex-shrink: 0; }
 .spd-btn {
   background: transparent;
   color: var(--muted);
   border: none;
-  padding: 5px 7px;
-  font-size: 0.72rem;
+  padding: 4px 6px;
+  font-size: 0.70rem;
   font-weight: 700;
   cursor: pointer;
+  white-space: nowrap;
 }
 .spd-btn.active { background: #263449; color: #fff; }
 
@@ -264,7 +268,7 @@ input[type="range"] { width: 100%; accent-color: var(--p2); margin: 1px 0; }
 }
 .cam-btn {
   background: transparent; color: var(--muted); border: none; border-radius: 6px;
-  padding: 5px 9px; font-size: 0.73rem; font-weight: 600; cursor: pointer;
+  padding: 5px 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer; white-space: nowrap;
 }
 .cam-btn.active { background: #263449; color: #fff; }
 
@@ -326,3 +330,36 @@ input[type="range"] { width: 100%; accent-color: var(--p2); margin: 1px 0; }
 }
 .bench-hud strong { color: #5eead4; }
 .p2-card.dimmed { opacity: 0.48; }
+
+/* ── CONTROL XBOX & HARDWARE LOCAL ESP32-C3 ── */
+.xbox-box {
+  margin-top: 8px; padding: 7px; background: #101721; border: 1px solid #233041; border-radius: 8px;
+}
+.xbox-title { font-size: 0.72rem; font-weight: 700; color: #dbeafe; }
+.xbox-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 5px; }
+.stick-viz {
+  width: 30px; height: 30px; border-radius: 50%; background: #0b1017;
+  border: 1px solid #33435a; position: relative; flex-shrink: 0;
+}
+.stick-dot {
+  width: 8px; height: 8px; border-radius: 50%; background: #14b8a6;
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+}
+.xbox-dz { margin: 0; font-size: 0.64rem; display: flex; flex-direction: column; width: 78px; color: var(--muted); }
+.xbox-dz input { margin: 1px 0 0; }
+.xbox-map { font-size: 0.63rem; line-height: 1.3; margin-top: 4px; }
+
+.hw-card { border-color: #2c4356; }
+.hw-target-row { display: flex; gap: 3px; align-items: center; min-width: 0; }
+.hw-target-row .input { min-width: 0; }
+.hw-btns { display: grid; grid-template-columns: 1.2fr 0.6fr 0.7fr 0.9fr; gap: 4px; margin-top: 6px; }
+.hw-btns .btn { padding: 4px 6px; font-size: 0.69rem; }
+.hw-stats {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 3px 6px; margin-top: 6px;
+  font-size: 0.66rem; color: var(--muted); background: #101721; padding: 5px 6px; border-radius: 6px;
+}
+.hw-stats strong { color: #e2e8f0; font-variant-numeric: tabular-nums; }
+.hw-err {
+  margin-top: 5px; font-size: 0.65rem; color: #fca5a5; background: rgba(185,28,28,.22);
+  border: 1px solid #dc2626; border-radius: 5px; padding: 3px 6px; word-break: break-word;
+}
