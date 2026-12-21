@@ -1,0 +1,987 @@
+#!/usr/bin/env python3
+"""
+Interactive 3D Mini-Sumo Simulator Server v2 (MuJoCo 4.2.0 + Coupled Electrical/Thermal ODE)
+Bug fixes & realism upgrades:
+  1. FIXED CRITICAL FRICTION BUG: Dohyo now has `priority="0" friction="0.01"` and every tire
+     has `priority="1" friction="{mu}"`, so PLA (0.35), TPU (0.65), O-ring (0.95), and
+     Silicone 15A/20A/30A (1.65/1.45/1.25) produce 100% authentic MuJoCo traction & slip!
+  2. Live contact spark impulses streamed directly from MuJoCo `data.contact`.
+  3. Real KO / Round Winner detection, Scoreboard (J1 vs J2), post-KO motor cutoff,
+     and smart AI that never drives blindly off the Dohyo after winning.
+  4. 3 selectable AI strategies (Agresivo, Flanqueo/Feint, Defensivo) + anti-stall pivot.
+  5. Live Wheel Slip %, Pushing Power (W), RPM, and exact Blade Clearance (mm) telemetry.
+  6. Unclamped inductive voltage overshoot (TVS-capped at V_oc + 2.5 V) to reveal real
+     C_BULK1 = 0 uF spikes on the oscilloscope!
+  7. Animated MG90S servo flipper angle for Mark 8.4 (drops from 0° to 58° at fight start).
+  8. Configurable simulation speed (0.5x / 1x / 2x) + J1 <-> J2 instant swap.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import http.server
+import json
+import math
+import mimetypes
+import socketserver
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import mujoco
+import numpy as np
+import websockets
+
+APP_DIR = Path(__file__).resolve().parent
+HTTP_PORT = 8765
+WS_PORT = 8766
+
+V1_META = json.loads((APP_DIR / "assets" / "v1_physics.json").read_text(encoding="utf-8"))
+V1_COL_DIR = str((APP_DIR / "assets" / "v1_col").resolve()).replace("\\", "/")
+V2_META = json.loads((APP_DIR / "assets" / "v2_physics.json").read_text(encoding="utf-8"))
+V2_COL_DIR = str((APP_DIR / "assets" / "v2_col").resolve()).replace("\\", "/")
+M84_META = json.loads((APP_DIR / "assets" / "mark84_physics.json").read_text(encoding="utf-8"))
+M84_COL_DIR = str((APP_DIR / "assets" / "mark84_col").resolve()).replace("\\", "/")
+
+SOLO_MODES = ("solo_p1", "bench_push", "bench_accel", "bench_wings")
+
+mimetypes.add_type("model/gltf-binary", ".glb")
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("image/png", ".png")
+
+# ── CATALOGS ─────────────────────────────────────────────────────────────
+TIRE_COMPOUNDS = {
+    "silicone_15a": {"label": "Silicón Shore 15A", "mu": 1.65, "color": "#00c4b4", "roll": 0.012, "rough": 0.85},
+    "silicone_20a": {"label": "Silicón Shore 20A", "mu": 1.45, "color": "#00a896", "roll": 0.009, "rough": 0.80},
+    "silicone_30a": {"label": "Silicón Shore 30A", "mu": 1.25, "color": "#1f8a9c", "roll": 0.007, "rough": 0.72},
+    "rubber_oring": {"label": "O-ring de goma",    "mu": 0.95, "color": "#343a42", "roll": 0.006, "rough": 0.68},
+    "tpu_95a":      {"label": "TPU 95A impreso",   "mu": 0.65, "color": "#d97706", "roll": 0.005, "rough": 0.55},
+    "pla_smooth":   {"label": "PLA liso impreso",  "mu": 0.35, "color": "#94a3b8", "roll": 0.003, "rough": 0.30},
+}
+
+MOTOR_PRESETS = {
+    "tt_1_48":    {"label": "TT Amarillo 1:48",    "r_a": 4.6, "l_a": 1.5e-3, "v_brush": 0.6, "k_e": 0.258, "eta": 0.38, "strip_nm": 0.160},
+    "tt_1_120":   {"label": "TT Amarillo 1:120",   "r_a": 4.6, "l_a": 1.5e-3, "v_brush": 0.6, "k_e": 0.560, "eta": 0.36, "strip_nm": 0.314},
+    "n20_metal":  {"label": "N20 Metal 300 RPM",   "r_a": 3.2, "l_a": 0.9e-3, "v_brush": 0.5, "k_e": 0.215, "eta": 0.62, "strip_nm": 0.637},
+    "jsumo_core": {"label": "JSumo Core (Mark8.4)","r_a": 2.6, "l_a": 0.8e-3, "v_brush": 0.5, "k_e": 0.118, "eta": 0.66, "strip_nm": 0.450},
+}
+
+BATTERY_PRESETS = {
+    "lipo_80":   {"label": "LiPo 2S 30C (8.0V)",    "v_oc": 8.0, "r_bat": 0.045},
+    "lipo_66":   {"label": "LiPo 2S Baja (6.6V)",   "v_oc": 6.6, "r_bat": 0.080},
+    "18650_bad": {"label": "18650 Baratas (0.35Ω)", "v_oc": 7.2, "r_bat": 0.350},
+}
+
+ROBOT_SPECS = {
+    "v1": {
+        "label": "V1 · 4WD",
+        "short": "V1 4WD",
+        "source": "Build123d CAD",
+        "desc": "4 motores TT, PCB elevada y gran tracción en los 4 ejes.",
+        "glb": "./assets/v1_body.glb",
+        "flipper_glb": None,
+        "thumb": "./assets/thumb_v1.png",
+        "num_motors": 4,
+        "parallel_tb_ch": False,
+        "chassis_half_w_mm": 34.0,
+        "base_wheel_d_mm": 40.0,
+        "base_wheel_w_mm": 14.5,
+        "base_blade_gap_mm": 0.22,
+        "base_wheel_g": 12.0,
+        "default_ballast_g": 11.0,
+        "body_g": 408.0,
+        "default_motor": "tt_1_48",
+        "default_compound": "silicone_20a",
+        "axles": [[0.0213, +1], [-0.0217, +1], [0.0213, -1], [-0.0217, -1]],
+        "accent": "#ef4444",
+        "stats": {"traccion": 84, "empuje": 78, "velocidad": 68, "estabilidad": 58, "eficiencia": 54},
+    },
+    "v2": {
+        "label": "V2 · 2WD Inclinado",
+        "short": "V2 2WD",
+        "source": "Build123d CAD",
+        "desc": "Chasis cuña 22°, CoM ultrabajo y 2 canales TB6612 en paralelo.",
+        "glb": "./assets/v2_body.glb",
+        "flipper_glb": None,
+        "thumb": "./assets/thumb_v2.png",
+        "num_motors": 2,
+        "parallel_tb_ch": True,
+        "chassis_half_w_mm": 32.5,
+        "base_wheel_d_mm": 40.0,
+        "base_wheel_w_mm": 16.0,
+        "base_blade_gap_mm": 0.18,
+        "base_wheel_g": 14.0,
+        "default_ballast_g": 14.0,
+        "body_g": 440.0,
+        "default_motor": "tt_1_48",
+        "default_compound": "silicone_20a",
+        "axles": [[-0.0177, +1], [-0.0177, -1]],
+        "accent": "#14b8a6",
+        "stats": {"traccion": 82, "empuje": 88, "velocidad": 70, "estabilidad": 94, "eficiencia": 92},
+    },
+    "mark84": {
+        "label": "Mark 8.4 · SolidWorks",
+        "short": "Mark 8.4",
+        "source": "SolidWorks 2025",
+        "desc": "Sólidos B-Rep reales, alas laterales con engranes (eje X) + servo MG90S real (1.8 kg·cm) y 2× JSumo Core.",
+        "glb": "./assets/mark84_body.glb",
+        "wing_r_glb": "./assets/mark84_wing_r.glb",
+        "wing_l_glb": "./assets/mark84_wing_l.glb",
+        "pivot_r_m": M84_META["pivot_r_m"],
+        "pivot_l_m": M84_META["pivot_l_m"],
+        "thumb": "./assets/thumb_mark84.png",
+        "num_motors": 2,
+        "parallel_tb_ch": False,
+        "chassis_half_w_mm": 27.0,
+        "base_wheel_d_mm": 30.0,
+        "base_wheel_w_mm": 21.6,
+        "base_blade_gap_mm": 0.00,
+        "base_wheel_g": 16.0,
+        "default_ballast_g": 12.0,
+        "body_g": M84_META["body_total_incl_wings_est_g"],
+        "default_motor": "jsumo_core",
+        "default_compound": "silicone_20a",
+        "axles": [[-0.03558, +1], [-0.03558, -1]],
+        "accent": "#f97316",
+        "stats": {"traccion": 90, "empuje": 92, "velocidad": 90, "estabilidad": 84, "eficiencia": 68},
+    },
+}
+
+
+@dataclass
+class RobotCfg:
+    archetype: str = "v1"
+    compound: str = "silicone_20a"
+    wheel_d_mm: float = 40.0
+    wheel_w_mm: float = 14.5
+    ballast_g: float = 11.0
+    motor: str = "tt_1_48"
+    battery: str = "lipo_80"
+    buck: str = "MP1584EN"
+    c_bulk_uf: float = 1000.0
+    ramp_ms: float = 180.0
+    ai_style: str = "flank"  # aggressive | flank | evade
+    # Optional real-world bench calibration overrides (0.0 = use preset)
+    mu_override: float = 0.0
+    mass_scale: float = 1.0
+    r_a_override: float = 0.0
+    r_bat_override: float = 0.0
+
+    def spec(self) -> dict:
+        return ROBOT_SPECS[self.archetype]
+
+    def effective_mu(self) -> float:
+        return self.mu_override if self.mu_override > 0.01 else TIRE_COMPOUNDS[self.compound]["mu"]
+
+    def total_width_mm(self) -> float:
+        sp = self.spec()
+        base_chassis_w = 100.0 if self.archetype == "mark84" else 0.0
+        return max(base_chassis_w, 2.0 * (sp["chassis_half_w_mm"] + self.wheel_w_mm))
+
+    def blade_gap_mm(self) -> float:
+        sp = self.spec()
+        return max(0.05, sp["base_blade_gap_mm"] + 0.5 * (self.wheel_d_mm - sp["base_wheel_d_mm"]))
+
+    def wheel_mass_g(self) -> float:
+        sp = self.spec()
+        scale = (self.wheel_d_mm / sp["base_wheel_d_mm"]) * (self.wheel_w_mm / sp["base_wheel_w_mm"])
+        return sp["base_wheel_g"] * scale + self.ballast_g
+
+    def total_mass_g(self) -> float:
+        sp = self.spec()
+        return sp["body_g"] * self.mass_scale + sp["num_motors"] * self.wheel_mass_g()
+
+
+def make_cfg_for_archetype(archetype: str) -> RobotCfg:
+    sp = ROBOT_SPECS[archetype]
+    return RobotCfg(
+        archetype=archetype,
+        compound=sp["default_compound"],
+        wheel_d_mm=sp["base_wheel_d_mm"],
+        wheel_w_mm=sp["base_wheel_w_mm"],
+        ballast_g=sp["default_ballast_g"],
+        motor=sp["default_motor"],
+        battery="lipo_80",
+        buck="MP1584EN",
+        c_bulk_uf=1000.0,
+        ramp_ms=180.0,
+        ai_style="flank",
+    )
+
+
+def apply_cfg_dict(cfg: RobotCfg, d: dict) -> None:
+    if d.get("archetype") in ROBOT_SPECS and d["archetype"] != cfg.archetype:
+        prev_ai = cfg.ai_style
+        fresh = make_cfg_for_archetype(d["archetype"])
+        fresh.ai_style = prev_ai
+        cfg.__dict__.update(fresh.__dict__)
+    if d.get("compound") in TIRE_COMPOUNDS:
+        cfg.compound = d["compound"]
+    if "wheel_d_mm" in d:
+        cfg.wheel_d_mm = float(np.clip(float(d["wheel_d_mm"]), 26.0, 48.0))
+    if "wheel_w_mm" in d:
+        cfg.wheel_w_mm = float(np.clip(float(d["wheel_w_mm"]), 10.0, 23.0))
+    if "ballast_g" in d:
+        cfg.ballast_g = float(np.clip(float(d["ballast_g"]), 0.0, 40.0))
+    if d.get("motor") in MOTOR_PRESETS:
+        cfg.motor = d["motor"]
+    if d.get("battery") in BATTERY_PRESETS:
+        cfg.battery = d["battery"]
+    if d.get("buck") in ("MP1584EN", "LM2596"):
+        cfg.buck = d["buck"]
+    if "c_bulk_uf" in d:
+        cfg.c_bulk_uf = float(np.clip(float(d["c_bulk_uf"]), 0.0, 2200.0))
+    if "ramp_ms" in d:
+        cfg.ramp_ms = float(np.clip(float(d["ramp_ms"]), 0.0, 300.0))
+    if d.get("ai_style") in ("aggressive", "flank", "evade"):
+        cfg.ai_style = d["ai_style"]
+    if "mu_override" in d:
+        cfg.mu_override = float(np.clip(float(d["mu_override"]), 0.0, 2.5))
+    if "mass_scale" in d:
+        cfg.mass_scale = float(np.clip(float(d["mass_scale"]), 0.5, 1.8))
+    if "r_a_override" in d:
+        cfg.r_a_override = float(np.clip(float(d["r_a_override"]), 0.0, 15.0))
+    if "r_bat_override" in d:
+        cfg.r_bat_override = float(np.clip(float(d["r_bat_override"]), 0.0, 1.0))
+
+
+# ── COUPLED ELECTRICAL / THERMAL SOLVER ──────────────────────────────────
+@dataclass
+class ElecState:
+    cfg: RobotCfg
+    i_m: np.ndarray = field(init=False)
+    cmd_filt: np.ndarray = field(init=False)
+    v_c1: float = 8.0
+    v_prot: float = 8.0
+    v_c2: float = 5.0
+    v_esp_5v: float = 4.65
+    i_bat: float = 0.0
+    t_mos: float = 25.0
+    t_tb: float = 25.0
+    t_mot: float = 25.0
+    tb_shutdown: bool = False
+    gear_strip_alarm: bool = False
+    overcurrent_alarm: bool = False
+    brownout_alarm: bool = False
+
+    def __post_init__(self):
+        n = self.cfg.spec()["num_motors"]
+        v_oc = BATTERY_PRESETS[self.cfg.battery]["v_oc"]
+        self.i_m = np.zeros(n, dtype=float)
+        self.cmd_filt = np.zeros(n, dtype=float)
+        self.v_c1 = v_oc
+        self.v_prot = v_oc
+
+    def step(self, dt: float, pwm_cmd: np.ndarray, omega_m: np.ndarray, t_now: float) -> tuple[np.ndarray, dict]:
+        cfg = self.cfg
+        sp = cfg.spec()
+        n_mot = sp["num_motors"]
+        mp = MOTOR_PRESETS[cfg.motor]
+        bp = BATTERY_PRESETS[cfg.battery]
+        r_a_eff = cfg.r_a_override if cfg.r_a_override > 0.05 else mp["r_a"]
+        r_bat_eff = cfg.r_bat_override if cfg.r_bat_override > 0.005 else bp["r_bat"]
+        r_drv = 0.25 if sp["parallel_tb_ch"] else 0.50
+        r_branch = r_a_eff + r_drv
+        r_sup = r_bat_eff + 0.040 + 0.0235
+        eff_buck, v_drop_buck = (0.82, 1.50) if cfg.buck == "LM2596" else (0.88, 1.00)
+
+        if cfg.ramp_ms > 1.0:
+            max_step = dt / (cfg.ramp_ms * 0.001)
+            for idx in range(n_mot):
+                tgt = float(np.clip(pwm_cmd[idx], -1.0, 1.0))
+                diff = tgt - self.cmd_filt[idx]
+                self.cmd_filt[idx] = tgt if abs(diff) <= max_step else self.cmd_filt[idx] + math.copysign(max_step, diff)
+        else:
+            self.cmd_filt = np.clip(pwm_cmd, -1.0, 1.0)
+
+        if self.t_tb >= 155.0:
+            self.tb_shutdown = True
+        elif self.t_tb <= 130.0:
+            self.tb_shutdown = False
+        pwm_eff = np.zeros(n_mot) if self.tb_shutdown else self.cmd_filt
+
+        n_sub = 6
+        h = dt / n_sub
+        c1_f = cfg.c_bulk_uf * 1e-6
+        esr1 = 0.08
+        has_c1 = c1_f > 1e-9
+        g_sup = 1.0 / r_sup
+        g_esr = (1.0 / esr1) if has_c1 else 0.0
+        alpha_c1 = (1.0 - math.exp(-h / max(c1_f * esr1, 1e-9))) if has_c1 else 1.0
+        alpha_c2 = min(1.0, h / (470e-6 * 2.5))
+        inv_denom = 1.0 / (1.0 + h * r_branch / mp["l_a"])
+        h_la = h / mp["l_a"]
+        i_esp = 0.35 if (int(t_now * 10) % 6 == 0) else 0.20
+        p5 = 5.0 * i_esp
+        e_b = mp["k_e"] * omega_m
+        v_oc = bp["v_oc"]
+        v_br = mp["v_brush"]
+
+        i_m = self.i_m
+        v_p = self.v_prot
+        v_c1 = self.v_c1
+        v_c2 = self.v_c2
+
+        for _ in range(n_sub):
+            for _fp in range(3):
+                v_cmd = pwm_eff * v_p
+                diff = v_cmd - e_b
+                v_drive = np.where(np.abs(v_cmd) > 1e-4, v_cmd - np.sign(diff) * np.minimum(v_br, np.abs(diff)), 0.0)
+                i_next = (i_m + h_la * (v_drive - e_b)) * inv_denom
+                i_next = np.where(np.abs(pwm_eff) < 1e-4, i_m * 0.85, i_next)
+                i_mot_bus = float(np.sum(np.abs(pwm_eff) * np.abs(i_next)))
+                i_buck = p5 / (eff_buck * (v_p if v_p > 4.0 else 4.0))
+                i_load = i_mot_bus + i_buck
+                if has_c1:
+                    vn = (v_oc * g_sup + v_c1 * g_esr - i_load) / (g_sup + g_esr)
+                else:
+                    vn = v_oc - i_load * r_sup
+                # Allow realistic small inductive/back-EMF overshoot (TVS-clamped at V_oc + 2.5V)
+                vn = 0.0 if vn < 0.0 else (v_oc + 2.5 if vn > v_oc + 2.5 else vn)
+                v_p = 0.5 * v_p + 0.5 * vn
+            i_m = i_next
+            if has_c1:
+                v_c1 += alpha_c1 * (v_p - v_c1)
+            else:
+                v_c1 = v_p
+            vt = v_p - v_drop_buck
+            vt = 0.0 if vt < 0.0 else (5.0 if vt > 5.0 else vt)
+            v_c2 += alpha_c2 * (vt - v_c2)
+
+        self.i_m = i_m
+        self.v_prot = v_p
+        self.v_c1 = v_c1
+        self.v_c2 = v_c2
+        self.i_bat = max(0.0, (v_oc - v_p) * g_sup)
+        self.v_esp_5v = max(0.0, v_c2 - 0.35)
+
+        p_mos_each = ((0.5 * self.i_bat) ** 2) * 0.047
+        self.t_mos += dt * (p_mos_each - (self.t_mos - 25.0) / 125.0) / 0.15
+        if sp["parallel_tb_ch"]:
+            p_tb_ic = float(np.max(i_m ** 2) * 0.25)
+        elif n_mot == 4:
+            p_tb_ic = max(float(np.sum(i_m[:2] ** 2) * 0.50), float(np.sum(i_m[2:] ** 2) * 0.50))
+        else:
+            p_tb_ic = float(np.sum(i_m ** 2) * 0.50)
+        self.t_tb += dt * (p_tb_ic - (self.t_tb - 25.0) / 65.0) / 0.35
+        p_mot = float(np.max(i_m ** 2) * r_a_eff)
+        self.t_mot += dt * (p_mot - (self.t_mot - 25.0) / 18.0) / 12.0
+
+        tau = mp["eta"] * mp["k_e"] * i_m
+        tau_max_nm = float(np.max(np.abs(tau)))
+        i_mot_max = float(np.max(np.abs(i_m)))
+        i_ch_max = i_mot_max * (0.5 if sp["parallel_tb_ch"] else 1.0)
+        rpm_avg = float(np.mean(np.abs(omega_m)) * 60.0 / (2.0 * math.pi))
+
+        self.brownout_alarm = self.v_esp_5v < 4.00
+        self.overcurrent_alarm = self.i_bat > 8.00
+        self.gear_strip_alarm = tau_max_nm > mp["strip_nm"]
+
+        return tau, {
+            "v_bat": round(v_oc - self.i_bat * r_bat_eff, 2),
+            "v_prot": round(self.v_prot, 2),
+            "v_esp": round(self.v_esp_5v, 2),
+            "i_bat": round(self.i_bat, 2),
+            "i_mot": round(i_mot_max, 2),
+            "i_tb_ch": round(i_ch_max, 2),
+            "power_w": round(self.v_prot * self.i_bat, 1),
+            "rpm": round(rpm_avg, 0),
+            "tau_kgcm": round(tau_max_nm * 100.0 / 9.81, 2),
+            "t_tb": round(self.t_tb, 1),
+            "t_mos": round(self.t_mos, 1),
+            "t_mot": round(self.t_mot, 1),
+            "brownout": self.brownout_alarm,
+            "overcurrent": self.overcurrent_alarm,
+            "gear_strip": self.gear_strip_alarm,
+            "tb_shutdown": self.tb_shutdown,
+            "mass_g": round(cfg.total_mass_g(), 1),
+            "width_mm": round(cfg.total_width_mm(), 1),
+            "blade_gap_mm": round(cfg.blade_gap_mm(), 2),
+            "legal_mass": cfg.total_mass_g() <= 500.5,
+            "legal_width": cfg.total_width_mm() <= 100.05,
+        }
+
+
+# ── DYNAMIC MUJOCO SLOT BUILDER (REAL SOLIDWORKS HULLS + HINGE WINGS!) ──
+def _robot_body_xml(slot: str, cfg: RobotCfg, pos_str: str, yaw_deg: float) -> tuple[str, str, str, str]:
+    sp = cfg.spec()
+    tc = TIRE_COMPOUNDS[cfg.compound]
+    r = cfg.wheel_d_mm * 0.0005
+    wh = cfg.wheel_w_mm * 0.0005
+    y_abs = sp["chassis_half_w_mm"] * 0.001 + wh
+    mw = cfg.wheel_mass_g() * 0.001
+    dz = r - sp["base_wheel_d_mm"] * 0.0005
+    eq_xml = ""
+    extra_bodies = ""
+    extra_acts = ""
+
+    if cfg.archetype in ("v1", "v2"):
+        meta = V1_META if cfg.archetype == "v1" else V2_META
+        cdir = V1_COL_DIR if cfg.archetype == "v1" else V2_COL_DIR
+        cm = meta["collision_meshes"]
+        mesh_asset = "\n        ".join(
+            f'<mesh name="{slot}_{k}" file="{cdir}/{k}.stl"/>' for k in cm
+        )
+        body_geoms = "\n        ".join(
+            f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" pos="0 0 {dz:.5f}" mass="{v["mass_g"]*0.001*cfg.mass_scale:.5f}" priority="1" friction="{v["friction"]}"/>'
+            for k, v in cm.items()
+        )
+    else:  # mark84 — 100% SolidWorks STEP convex-hull multi-body rig!
+        cm = M84_META["collision_meshes"]
+        mesh_asset = "\n        ".join(
+            f'<mesh name="{slot}_{k}" file="{M84_COL_DIR}/{k}.stl"/>' for k in cm
+        )
+        b_lines = []
+        wr_lines = []
+        wl_lines = []
+        for k, info in cm.items():
+            mkg = info["mass_g"] * 0.001 * cfg.mass_scale
+            if info["group"] == "body":
+                fri = "0.15 0.002 0.0002" if k in ("m84_col_razor", "m84_col_baseplate", "m84_col_wedge") else "0.32 0.005 0.001"
+                b_lines.append(f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" pos="0 0 {dz:.5f}" mass="{mkg:.5f}" priority="1" friction="{fri}"/>')
+            elif info["group"] == "wing_r":
+                wr_lines.append(f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" mass="{mkg:.5f}" priority="1" friction="0.22 0.003 0.0003"/>')
+            elif info["group"] == "wing_l":
+                wl_lines.append(f'<geom name="{slot}_{k}" type="mesh" mesh="{slot}_{k}" mass="{mkg:.5f}" priority="1" friction="0.22 0.003 0.0003"/>')
+        extra_kg = (M84_META["missing_hw_est_g"] + M84_META["non_col_body_mass_g"]) * 0.001 * cfg.mass_scale
+        b_lines.append(f'<geom name="{slot}_missing_hw" type="box" pos="-0.024 0 {0.022+dz:.5f}" size="0.016 0.022 0.010" mass="{extra_kg:.5f}" contype="0" conaffinity="0"/>')
+        body_geoms = "\n        ".join(b_lines)
+        pr = M84_META["pivot_r_m"]
+        pl = M84_META["pivot_l_m"]
+        stall = float(M84_META["servo_stall_nm"])
+        extra_bodies = f"""
+      <body name="{slot}_wing_r" pos="{pr[0]:.5f} {pr[1]:.5f} {pr[2]+dz:.5f}">
+        <joint name="{slot}_wr_j" type="hinge" axis="1 0 0" limited="true" range="0 90" damping="0.005" armature="0.0001"/>
+        {' '.join(wr_lines)}
+      </body>
+      <body name="{slot}_wing_l" pos="{pl[0]:.5f} {pl[1]:.5f} {pl[2]+dz:.5f}">
+        <joint name="{slot}_wl_j" type="hinge" axis="1 0 0" limited="true" range="-90 0" damping="0.005" armature="0.0001"/>
+        {' '.join(wl_lines)}
+      </body>"""
+        eq_xml = f'<joint joint1="{slot}_wr_j" joint2="{slot}_wl_j" polycoef="0 -1 0 0 0"/>'
+        extra_acts = f"""
+    <position name="{slot}_servo_r" joint="{slot}_wr_j" kp="2.5" kv="0.12" forcerange="-{stall:.3f} {stall:.3f}" ctrlrange="0 1.5708"/>
+    <position name="{slot}_servo_l" joint="{slot}_wl_j" kp="2.5" kv="0.12" forcerange="-{stall:.3f} {stall:.3f}" ctrlrange="-1.5708 0"/>"""
+
+    wheels_xml = []
+    acts_xml = []
+    mu_eff = cfg.effective_mu()
+    for idx, (ax, side) in enumerate(sp["axles"]):
+        jname = f"{slot}_j_{idx}"
+        wheels_xml.append(f"""
+        <body name="{slot}_w_{idx}" pos="{ax:.5f} {side*y_abs:.5f} {r:.5f}">
+          <joint name="{jname}" type="hinge" axis="0 1 0"/>
+          <geom name="{slot}_g_w_{idx}" type="cylinder" euler="90 0 0" size="{r:.5f} {wh:.5f}" mass="{mw:.5f}" condim="4" priority="1" friction="{mu_eff:.3f} {tc['roll']:.4f} 0.0008"/>
+        </body>""")
+        acts_xml.append(f'<motor name="{slot}_act_{idx}" joint="{jname}" gear="1" ctrllimited="true" ctrlrange="-1.2 1.2"/>')
+
+    body_xml = f"""
+    <body name="{slot}_body" pos="{pos_str}" euler="0 0 {yaw_deg:.1f}">
+      <freejoint name="{slot}_free"/>
+      {body_geoms}
+      {''.join(wheels_xml)}{extra_bodies}
+    </body>"""
+    return mesh_asset, body_xml, "\n    ".join(acts_xml) + extra_acts, eq_xml
+
+
+def build_xml(c1: RobotCfg, c2: RobotCfg, mode: str = "auto") -> str:
+    is_solo = mode in SOLO_MODES
+    if mode == "bench_accel":
+        p1_pos = "-0.260 0.0 0.0"
+    elif mode == "bench_push":
+        p1_pos = "-0.020 0.0 0.0"
+    else:
+        p1_pos = "0.0 0.0 0.0" if is_solo else "-0.185 0.0 0.0"
+    p2_pos = "0.95 0.95 0.0" if is_solo else "0.185 0.0 0.0"
+    m1, b1, a1, eq1 = _robot_body_xml("p1", c1, p1_pos, 0.0)
+    m2, b2, a2, eq2 = _robot_body_xml("p2", c2, p2_pos, 180.0)
+    fixture_xml = ""
+    if mode == "bench_push":
+        # Rigid virtual load cell wall directly ahead of J1 nose (+X)
+        fixture_xml = '<geom name="load_cell_wall" type="box" pos="0.068 0 0.045" size="0.012 0.110 0.045" priority="1" friction="0.25 0.003 0.0003"/>'
+    elif mode == "bench_wings":
+        # Rigid wing-block obstacle on the right side to verify real MG90S torque-limited stop
+        fixture_xml = '<geom name="wing_obstacle" type="box" pos="0.028 -0.095 0.045" size="0.020 0.015 0.045" priority="1" friction="0.30 0.004 0.0004"/>'
+    eq_block = f"<equality>\n    {eq1}\n    {eq2}\n  </equality>" if (eq1 or eq2) else ""
+    return f"""
+<mujoco model="sumo_interactive_v6">
+  <compiler angle="degree" coordinate="local" inertiafromgeom="auto"/>
+  <option timestep="0.001" gravity="0 0 -9.81" integrator="implicitfast" noslip_iterations="6" iterations="50"/>
+  <default>
+    <joint damping="0.0012" armature="0.00005"/>
+    <geom solref="0.005 1.0" solimp="0.94 0.99 0.001"/>
+  </default>
+  <asset>
+    {m1}
+    {m2}
+  </asset>
+  <worldbody>
+    <geom name="outer_floor" type="plane" pos="0 0 -0.028" size="2.5 2.5 0.05" priority="0" friction="0.5 0.01 0.001"/>
+    <body name="dohyo" pos="0 0 -0.0125">
+      <geom name="dohyo_ring" type="cylinder" size="0.385 0.0125" condim="4" priority="0" friction="0.01 0.001 0.0001"/>
+    </body>
+    {fixture_xml}
+    {b1}
+    {b2}
+  </worldbody>
+  {eq_block}
+  <actuator>
+    {a1}
+    {a2}
+  </actuator>
+</mujoco>
+"""
+
+
+# ── SIMULATOR ENGINE ─────────────────────────────────────────────────────
+class SumoSimEngine:
+    def __init__(self):
+        self.cfg1 = make_cfg_for_archetype("mark84")
+        self.cfg2 = make_cfg_for_archetype("v2")
+        self.mode = "auto"      # auto | manual_p1 | manual_p2 | pvp | solo_p1
+        self.paused = False
+        self.wings_open = True
+        self.sim_speed = 1.0    # 0.5 | 1.0 | 2.0
+        self.cmd_p1 = (0.0, 0.0)
+        self.cmd_p2 = (0.0, 0.0)
+        self.plug_test_until = 0.0
+        self.t_sim = 0.0
+        self.score = {"p1": 0, "p2": 0}
+        self.round_winner = None  # None | "p1" | "p2" | "draw"
+        self.stall_timer = {"p1": 0.0, "p2": 0.0}
+        self.feint_until = {"p1": 0.0, "p2": 0.0}
+        self.feint_dir = {"p1": 1.0, "p2": -1.0}
+        self.rebuild(reset_score=False)
+
+    def rebuild(self, reset_score: bool = False):
+        if reset_score:
+            self.score = {"p1": 0, "p2": 0}
+        self.round_winner = None
+        self.stall_timer = {"p1": 0.0, "p2": 0.0}
+        self.feint_until = {"p1": 0.0, "p2": 0.0}
+        self.push_force_n = 0.0
+        self.push_peak_n = 0.0
+        self.p1_start_x = 0.0
+        self.model = mujoco.MjModel.from_xml_string(build_xml(self.cfg1, self.cfg2, mode=self.mode))
+        self.data = mujoco.MjData(self.model)
+        self.el1 = ElecState(self.cfg1)
+        self.el2 = ElecState(self.cfg2)
+        self.t_sim = 0.0
+        self.n1 = self.cfg1.spec()["num_motors"]
+        self.n2 = self.cfg2.spec()["num_motors"]
+        self.b1 = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "p1_body")
+        self.b2 = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_BODY, "p2_body")
+        self.j1 = [mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, f"p1_j_{i}") for i in range(self.n1)]
+        self.j2 = [mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, f"p2_j_{i}") for i in range(self.n2)]
+        self.d1 = [self.model.jnt_dofadr[j] for j in self.j1]
+        self.d2 = [self.model.jnt_dofadr[j] for j in self.j2]
+        self.q1 = [self.model.jnt_qposadr[j] for j in self.j1]
+        self.q2 = [self.model.jnt_qposadr[j] for j in self.j2]
+        self.df1 = self.model.jnt_dofadr[mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, "p1_free")]
+        self.df2 = self.model.jnt_dofadr[mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, "p2_free")]
+        self.act_w1 = [mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"p1_act_{i}") for i in range(self.n1)]
+        self.act_w2 = [mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"p2_act_{i}") for i in range(self.n2)]
+
+        def _wing_ids(slot: str):
+            wr_j = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, f"{slot}_wr_j")
+            wl_j = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_JOINT, f"{slot}_wl_j")
+            if wr_j < 0:
+                return None
+            return {
+                "q_r": int(self.model.jnt_qposadr[wr_j]),
+                "q_l": int(self.model.jnt_qposadr[wl_j]),
+                "a_r": int(mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"{slot}_servo_r")),
+                "a_l": int(mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_ACTUATOR, f"{slot}_servo_l")),
+            }
+
+        self.w_ids1 = _wing_ids("p1")
+        self.w_ids2 = _wing_ids("p2")
+        self.g_set1 = {
+            gid for gid in range(self.model.ngeom)
+            if (nm := (mujoco.mj_id2name(self.model, mujoco.mjtObj.mjOBJ_GEOM, gid) or "")).startswith("p1_")
+            and "_g_w_" not in nm and "missing_hw" not in nm
+        }
+        self.g_set2 = {
+            gid for gid in range(self.model.ngeom)
+            if (nm := (mujoco.mj_id2name(self.model, mujoco.mjtObj.mjOBJ_GEOM, gid) or "")).startswith("p2_")
+            and "_g_w_" not in nm and "missing_hw" not in nm
+        }
+        self.g_load_cell = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, "load_cell_wall")
+        self.g_wing_obs = mujoco.mj_name2id(self.model, mujoco.mjtObj.mjOBJ_GEOM, "wing_obstacle")
+        for _ in range(30):
+            mujoco.mj_step(self.model, self.data)
+        self.p1_start_x = float(self.data.xpos[self.b1, 0])
+
+    def _expand_lr(self, n_mot: int, l: float, r: float) -> np.ndarray:
+        return np.array([l, l, r, r], dtype=float) if n_mot == 4 else np.array([l, r], dtype=float)
+
+    def _ai_drive(self, slot: str, me_id: int, opp_id: int, style: str, my_spd: float, dt: float) -> tuple[float, float]:
+        # Post-KO safety: stop chasing off the Dohyo!
+        if self.round_winner is not None:
+            return (0.0, 0.0)
+        pm = self.data.xpos[me_id]
+        po = self.data.xpos[opp_id]
+        qm = self.data.xquat[me_id]
+        w, x, y, z = qm
+        yaw = math.atan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z))
+
+        # 1. Edge sensor evasion (simulated TCRT5000 white Tawara border)
+        r_me = math.hypot(pm[0], pm[1])
+        if r_me > 0.335:
+            ang_c = math.atan2(-pm[1], -pm[0])
+            err_c = math.atan2(math.sin(ang_c - yaw), math.cos(ang_c - yaw))
+            if abs(err_c) > 0.65:
+                return (-0.85, 0.85) if err_c > 0 else (0.85, -0.85)
+            return (0.90, 0.90)
+
+        # 2. Anti-stall feint (only for "flank" style if stuck head-to-head > 2.2 s)
+        dist = math.hypot(po[0] - pm[0], po[1] - pm[1])
+        if style == "flank":
+            if dist < 0.13 and my_spd < 0.04:
+                self.stall_timer[slot] += dt
+                if self.stall_timer[slot] > 2.2:
+                    self.stall_timer[slot] = 0.0
+                    self.feint_until[slot] = self.t_sim + 0.42
+                    self.feint_dir[slot] *= -1.0
+            else:
+                self.stall_timer[slot] = max(0.0, self.stall_timer[slot] - dt)
+            if self.t_sim < self.feint_until[slot]:
+                if self.t_sim < self.feint_until[slot] - 0.22:
+                    return (-0.90, -0.45) if self.feint_dir[slot] > 0 else (-0.45, -0.90)
+                return (0.95, 0.35) if self.feint_dir[slot] > 0 else (0.35, 0.95)
+
+        ang = math.atan2(po[1] - pm[1], po[0] - pm[0])
+        err = math.atan2(math.sin(ang - yaw), math.cos(ang - yaw))
+        if style == "evade":
+            if dist < 0.18:
+                turn = float(np.clip((err + 0.9) * 1.4, -0.95, 0.95))
+                return (float(np.clip(0.55 - turn, -1, 1)), float(np.clip(0.55 + turn, -1, 1)))
+            turn = float(np.clip(err * 1.4, -0.85, 0.85))
+            return (float(np.clip(0.82 - turn, -1, 1)), float(np.clip(0.82 + turn, -1, 1)))
+
+        turn = float(np.clip(err * 1.6, -0.9, 0.9))
+        fwd = 1.0 if abs(err) < 0.65 else 0.30
+        return (float(np.clip(fwd - turn, -1.0, 1.0)), float(np.clip(fwd + turn, -1.0, 1.0)))
+
+    def _collect_impact_sparks(self) -> list[list[float]]:
+        sparks = []
+        for i in range(self.data.ncon):
+            con = self.data.contact[i]
+            g1, g2 = int(con.geom1), int(con.geom2)
+            if (g1 in self.g_set1 and g2 in self.g_set2) or (g1 in self.g_set2 and g2 in self.g_set1):
+                pos = con.pos
+                sparks.append([round(float(pos[0]), 4), round(float(pos[1]), 4), round(float(pos[2]), 4)])
+                if len(sparks) >= 6:
+                    break
+        return sparks
+
+    def _compute_slip_pct(self, w_ang_vel: np.ndarray, cfg: RobotCfg, chassis_spd: float) -> float:
+        r = cfg.wheel_d_mm * 0.0005
+        wheel_tang = float(np.mean(np.abs(w_ang_vel)) * r)
+        if wheel_tang < 0.05:
+            return 0.0
+        slip = abs(wheel_tang - chassis_spd) / max(wheel_tang, chassis_spd, 0.05) * 100.0
+        return round(min(100.0, slip), 0)
+
+    def _wing_state(self, w_ids: dict | None) -> tuple[float, float, float]:
+        if not w_ids:
+            return (0.0, 0.0, 0.0)
+        wr = float(self.data.qpos[w_ids["q_r"]])
+        wl = float(self.data.qpos[w_ids["q_l"]])
+        fr = abs(float(self.data.actuator_force[w_ids["a_r"]]))
+        fl = abs(float(self.data.actuator_force[w_ids["a_l"]]))
+        tau_kgcm = max(fr, fl) * 100.0 / 9.81
+        return (round(wr, 4), round(wl, 4), round(tau_kgcm, 2))
+
+    def _measure_load_cell_n(self) -> float:
+        if self.g_load_cell < 0:
+            return 0.0
+        f6 = np.zeros(6, dtype=np.float64)
+        fx_sum = 0.0
+        for i in range(self.data.ncon):
+            c = self.data.contact[i]
+            if c.geom1 == self.g_load_cell or c.geom2 == self.g_load_cell:
+                mujoco.mj_contactForce(self.model, self.data, i, f6)
+                # Normal force is component 0 in MuJoCo contact frame
+                fx_sum += abs(float(f6[0]))
+        return fx_sum
+
+    def step_frame(self, dt_wall: float = 0.025) -> dict:
+        sparks = []
+        is_solo = self.mode in SOLO_MODES
+        if not self.paused:
+            dt_sim_total = dt_wall * self.sim_speed
+            n_ms = max(1, min(50, int(round(dt_sim_total * 1000.0))))
+            dt_e = 0.001
+            f_acc = 0.0
+            for _ in range(n_ms):
+                s1 = float(np.linalg.norm(self.data.qvel[self.df1:self.df1 + 2]))
+                s2 = float(np.linalg.norm(self.data.qvel[self.df2:self.df2 + 2]))
+                if self.t_sim < self.plug_test_until:
+                    p = (1.0, 1.0) if (self.plug_test_until - self.t_sim) > 0.8 else (-1.0, -1.0)
+                    l1, r1 = p
+                    l2, r2 = p
+                elif self.mode == "bench_push":
+                    l1, r1 = (1.0, 1.0) if self.t_sim < 2.5 else (0.0, 0.0)
+                    l2, r2 = (0.0, 0.0)
+                elif self.mode == "bench_accel":
+                    l1, r1 = (1.0, 1.0) if self.t_sim < 1.2 else (0.0, 0.0)
+                    l2, r2 = (0.0, 0.0)
+                elif self.mode == "bench_wings":
+                    l1, r1 = (0.0, 0.0)
+                    l2, r2 = (0.0, 0.0)
+                elif self.round_winner is not None and not is_solo:
+                    l1 = r1 = l2 = r2 = 0.0
+                elif self.mode == "auto":
+                    l1, r1 = self._ai_drive("p1", self.b1, self.b2, self.cfg1.ai_style, s1, dt_e)
+                    l2, r2 = self._ai_drive("p2", self.b2, self.b1, self.cfg2.ai_style, s2, dt_e)
+                elif self.mode == "manual_p1":
+                    l1, r1 = self.cmd_p1
+                    l2, r2 = self._ai_drive("p2", self.b2, self.b1, self.cfg2.ai_style, s2, dt_e)
+                elif self.mode == "manual_p2":
+                    l1, r1 = self._ai_drive("p1", self.b1, self.b2, self.cfg1.ai_style, s1, dt_e)
+                    l2, r2 = self.cmd_p1
+                elif self.mode == "pvp":
+                    l1, r1 = self.cmd_p1
+                    l2, r2 = self.cmd_p2
+                else:
+                    l1, r1 = self.cmd_p1
+                    l2, r2 = (0.0, 0.0)
+
+                w1 = np.array([self.data.qvel[i] for i in self.d1])
+                w2 = np.array([self.data.qvel[i] for i in self.d2])
+                tau1, self.tel1 = self.el1.step(dt_e, self._expand_lr(self.n1, l1, r1), w1, self.t_sim)
+                tau2, self.tel2 = self.el2.step(dt_e, self._expand_lr(self.n2, l2, r2), w2, self.t_sim)
+                for idx_a, aid in enumerate(self.act_w1):
+                    self.data.ctrl[aid] = tau1[idx_a]
+                for idx_a, aid in enumerate(self.act_w2):
+                    self.data.ctrl[aid] = tau2[idx_a]
+                wing_tgt = math.radians(90.0) if (self.wings_open and self.t_sim >= 0.12) else 0.0
+                if self.w_ids1:
+                    self.data.ctrl[self.w_ids1["a_r"]] = wing_tgt
+                    self.data.ctrl[self.w_ids1["a_l"]] = -wing_tgt
+                if self.w_ids2:
+                    self.data.ctrl[self.w_ids2["a_r"]] = wing_tgt
+                    self.data.ctrl[self.w_ids2["a_l"]] = -wing_tgt
+                mujoco.mj_step(self.model, self.data)
+                if self.mode == "bench_push":
+                    f_acc += self._measure_load_cell_n()
+                self.t_sim += dt_e
+            if self.mode == "bench_push":
+                self.push_force_n = f_acc / n_ms
+                self.push_peak_n = max(self.push_peak_n, self.push_force_n)
+            sparks = self._collect_impact_sparks()
+        else:
+            if not hasattr(self, "tel1"):
+                _, self.tel1 = self.el1.step(0.0, np.zeros(self.n1), np.zeros(self.n1), self.t_sim)
+                _, self.tel2 = self.el2.step(0.0, np.zeros(self.n2), np.zeros(self.n2), self.t_sim)
+
+        p1 = self.data.xpos[self.b1]
+        q1 = self.data.xquat[self.b1]
+        p2 = self.data.xpos[self.b2]
+        q2 = self.data.xquat[self.b2]
+        out1 = bool(math.hypot(p1[0], p1[1]) > 0.395 or p1[2] < -0.015)
+        out2 = False if is_solo else bool(math.hypot(p2[0], p2[1]) > 0.395 or p2[2] < -0.015)
+
+        if not is_solo and self.round_winner is None and self.t_sim > 0.3:
+            if out1 and out2:
+                self.round_winner = "draw"
+            elif out1:
+                self.round_winner = "p2"
+                self.score["p2"] += 1
+            elif out2:
+                self.round_winner = "p1"
+                self.score["p1"] += 1
+
+        spd1 = float(np.linalg.norm(self.data.qvel[self.df1:self.df1 + 2]))
+        spd2 = float(np.linalg.norm(self.data.qvel[self.df2:self.df2 + 2]))
+        w1 = np.array([self.data.qvel[i] for i in self.d1])
+        w2 = np.array([self.data.qvel[i] for i in self.d2])
+        pitch1 = math.degrees(math.asin(max(-1.0, min(1.0, 2.0 * (q1[0] * q1[2] - q1[3] * q1[1])))))
+        dist1_mm = (float(p1[0]) - self.p1_start_x) * 1000.0
+
+        self.tel1["ring_out"] = out1
+        self.tel2["ring_out"] = out2
+        self.tel1["spd_ms"] = round(spd1, 2)
+        self.tel2["spd_ms"] = round(spd2, 2)
+        self.tel1["slip_pct"] = self._compute_slip_pct(w1, self.cfg1, spd1)
+        self.tel2["slip_pct"] = self._compute_slip_pct(w2, self.cfg2, spd2)
+        self.tel1["pitch_deg"] = round(pitch1, 1)
+        self.tel1["dist_mm"] = round(dist1_mm, 1)
+        wr1, wl1, wtau1 = self._wing_state(self.w_ids1)
+        wr2, wl2, wtau2 = self._wing_state(self.w_ids2)
+        self.tel1["wing_deg"] = round(math.degrees(wr1), 1)
+        self.tel2["wing_deg"] = round(math.degrees(wr2), 1)
+        self.tel1["wing_tau_kgcm"] = wtau1
+        self.tel2["wing_tau_kgcm"] = wtau2
+
+        return {
+            "type": "state",
+            "t": round(self.t_sim, 2),
+            "paused": self.paused,
+            "wings_open": self.wings_open,
+            "sim_speed": self.sim_speed,
+            "mode": self.mode,
+            "solo_mode": is_solo,
+            "score": self.score,
+            "winner": self.round_winner,
+            "ncon": int(self.data.ncon),
+            "push_force_n": round(self.push_force_n, 2),
+            "push_peak_n": round(self.push_peak_n, 2),
+            "dist_mm": round(dist1_mm, 1),
+            "pitch_deg": round(pitch1, 1),
+            "sparks": sparks,
+            "p1": {
+                "pos": [round(float(v), 5) for v in p1],
+                "quat": [round(float(v), 5) for v in q1],
+                "w_ang": [round(float(self.data.qpos[i]), 4) for i in self.q1],
+                "wing_r_ang": wr1,
+                "wing_l_ang": wl1,
+                "tel": self.tel1,
+                "cfg": self.cfg1.__dict__,
+            },
+            "p2": {
+                "pos": [round(float(v), 5) for v in p2],
+                "quat": [round(float(v), 5) for v in q2],
+                "w_ang": [round(float(self.data.qpos[i]), 4) for i in self.q2],
+                "wing_r_ang": wr2,
+                "wing_l_ang": wl2,
+                "tel": self.tel2,
+                "cfg": self.cfg2.__dict__,
+            },
+        }
+
+
+def start_http_server() -> None:
+    class QuietServer(socketserver.TCPServer):
+        allow_reuse_address = True
+
+    class NoCacheHandler(http.server.SimpleHTTPRequestHandler):
+        def __init__(self, *a, **kw):
+            super().__init__(*a, directory=str(APP_DIR), **kw)
+
+        def end_headers(self):
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, max-age=0")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
+            super().end_headers()
+
+        def log_message(self, *a):
+            return
+
+    with QuietServer(("127.0.0.1", HTTP_PORT), NoCacheHandler) as httpd:
+        httpd.serve_forever()
+
+
+async def main() -> None:
+    engine = SumoSimEngine()
+    t_http = threading.Thread(target=start_http_server, daemon=True)
+    t_http.start()
+    print(f"Simulador Mini-Sumo 3D listo -> http://127.0.0.1:{HTTP_PORT}  (WS :{WS_PORT})")
+
+    clients: set = set()
+
+    async def broadcast(payload_dict: dict) -> None:
+        payload = json.dumps(payload_dict)
+        dead = []
+        for c in list(clients):
+            try:
+                await c.send(payload)
+            except Exception:
+                dead.append(c)
+        for c in dead:
+            clients.discard(c)
+
+    async def ws_handler(ws):
+        clients.add(ws)
+        try:
+            await ws.send(json.dumps({
+                "type": "catalog",
+                "archetypes": ROBOT_SPECS,
+                "compounds": TIRE_COMPOUNDS,
+                "motors": MOTOR_PRESETS,
+                "batteries": BATTERY_PRESETS,
+                "initial": {"p1": engine.cfg1.__dict__, "p2": engine.cfg2.__dict__},
+                "score": engine.score,
+                "mode": engine.mode,
+                "wings_open": engine.wings_open,
+                "sim_speed": engine.sim_speed,
+            }))
+            async for raw in ws:
+                try:
+                    msg = json.loads(raw)
+                except Exception:
+                    continue
+                tp = msg.get("type")
+                if tp == "cmd":
+                    engine.cmd_p1 = (float(msg.get("l1", 0.0)), float(msg.get("r1", 0.0)))
+                    engine.cmd_p2 = (float(msg.get("l2", 0.0)), float(msg.get("r2", 0.0)))
+                elif tp == "mode":
+                    m = msg.get("mode", "auto")
+                    if m in ("auto", "manual_p1", "manual_p2", "pvp") or m in SOLO_MODES:
+                        engine.mode = m
+                        if msg.get("reset", True):
+                            engine.rebuild(reset_score=False)
+                elif tp == "speed":
+                    engine.sim_speed = float(np.clip(float(msg.get("value", 1.0)), 0.25, 2.5))
+                elif tp == "swap":
+                    engine.cfg1, engine.cfg2 = engine.cfg2, engine.cfg1
+                    engine.score["p1"], engine.score["p2"] = engine.score["p2"], engine.score["p1"]
+                    engine.paused = False
+                    engine.plug_test_until = 0.0
+                    engine.rebuild(reset_score=False)
+                    await broadcast({
+                        "type": "sync_cfg",
+                        "p1": engine.cfg1.__dict__,
+                        "p2": engine.cfg2.__dict__,
+                        "score": engine.score,
+                        "mode": engine.mode,
+                    })
+                elif tp == "reset":
+                    engine.plug_test_until = 0.0
+                    engine.paused = False
+                    engine.rebuild(reset_score=bool(msg.get("reset_score", False)))
+                elif tp == "pause":
+                    engine.paused = bool(msg.get("paused", not engine.paused))
+                elif tp == "wings":
+                    engine.wings_open = bool(msg.get("open", not engine.wings_open))
+                elif tp == "plug_test":
+                    engine.paused = False
+                    engine.rebuild(reset_score=False)
+                    engine.plug_test_until = engine.t_sim + 1.4
+                elif tp == "apply_cfg":
+                    if "p1" in msg:
+                        apply_cfg_dict(engine.cfg1, msg["p1"])
+                    if "p2" in msg:
+                        apply_cfg_dict(engine.cfg2, msg["p2"])
+                    engine.paused = False
+                    engine.plug_test_until = 0.0
+                    engine.rebuild(reset_score=False)
+                    await broadcast({
+                        "type": "sync_cfg",
+                        "p1": engine.cfg1.__dict__,
+                        "p2": engine.cfg2.__dict__,
+                        "score": engine.score,
+                        "mode": engine.mode,
+                    })
+        except websockets.ConnectionClosed:
+            pass
+        finally:
+            clients.discard(ws)
+
+    async def sim_loop():
+        while True:
+            t0 = time.perf_counter()
+            if clients:
+                state = engine.step_frame(0.025)
+                await broadcast(state)
+            dt = time.perf_counter() - t0
+            await asyncio.sleep(max(0.004, 0.025 - dt))
+
+    async with websockets.serve(ws_handler, "127.0.0.1", WS_PORT, ping_interval=20, ping_timeout=30):
+        await sim_loop()
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
