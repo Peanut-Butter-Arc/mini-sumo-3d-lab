@@ -1,0 +1,66 @@
+{
+  "source": "PERFIL FW/DOCS: ManuelLopezB/RoboSumo (PIC16F877A + TB6612FNG + 2\u00d7 JSumo Core + SLT20 33\u00d720mm)",
+  "license": "Sin licencia expl\u00edcita \u2014 carcasa representativa propia",
+  "target_body_g": 430.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 33.0,
+  "base_wheel_w_mm": 20.0,
+  "chassis_half_w_mm": 29.5,
+  "collision_meshes": {
+    "manuel_robosumo_col_00_chassis": {
+      "label": "manuel_chassis",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.28 0.004 0.001",
+      "vol_cm3": 104.14,
+      "mass_g": 155.0,
+      "tris": 16,
+      "file": "assets/manuel_robosumo_col/manuel_robosumo_col_00_chassis.stl"
+    },
+    "manuel_robosumo_col_01_chassis": {
+      "label": "manuel_skirt",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.20 0.003 0.0005",
+      "vol_cm3": 5.28,
+      "mass_g": 30.0,
+      "tris": 12,
+      "file": "assets/manuel_robosumo_col/manuel_robosumo_col_01_chassis.stl"
+    },
+    "manuel_robosumo_col_02_blade": {
+      "label": "manuel_blade",
+      "group": "body",
+      "category": "blade",
+      "friction": "0.08 0.001 0.0001",
+      "vol_cm3": 1.8,
+      "mass_g": 35.0,
+      "tris": 12,
+      "file": "assets/manuel_robosumo_col/manuel_robosumo_col_02_blade.stl"
+    },
+    "manuel_robosumo_col_03_battery": {
+      "label": "manuel_jsumo_bat",
+      "group": "body",
+      "category": "battery",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 41.4,
+      "mass_g": 115.0,
+      "tris": 12,
+      "file": "assets/manuel_robosumo_col/manuel_robosumo_col_03_battery.stl"
+    },
+    "manuel_robosumo_col_04_ballast": {
+      "label": "manuel_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "vol_cm3": 6.24,
+      "mass_g": 95.0,
+      "tris": 12,
+      "file": "assets/manuel_robosumo_col/manuel_robosumo_col_04_ballast.stl"
+    }
+  }
+}

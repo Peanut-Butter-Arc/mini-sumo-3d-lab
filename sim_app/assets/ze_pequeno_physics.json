@@ -1,0 +1,76 @@
+{
+  "source": "PERFIL FW/DOCS: MinervaBots/ZePequeno (500g Winter XIII, arc-search & edge FSM)",
+  "license": "Sin licencia expl\u00edcita \u2014 carcasa representativa propia",
+  "target_body_g": 432.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 30.0,
+  "base_wheel_w_mm": 16.0,
+  "chassis_half_w_mm": 33.0,
+  "collision_meshes": {
+    "ze_pequeno_col_00_chassis": {
+      "label": "ze_chassis",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.24 0.004 0.0008",
+      "vol_cm3": 97.46,
+      "mass_g": 165.0,
+      "tris": 16,
+      "file": "assets/ze_pequeno_col/ze_pequeno_col_00_chassis.stl"
+    },
+    "ze_pequeno_col_01_armor": {
+      "label": "ze_cheek_l",
+      "group": "body",
+      "category": "armor",
+      "friction": "0.22 0.003 0.0005",
+      "vol_cm3": 6.57,
+      "mass_g": 18.0,
+      "tris": 12,
+      "file": "assets/ze_pequeno_col/ze_pequeno_col_01_armor.stl"
+    },
+    "ze_pequeno_col_02_armor": {
+      "label": "ze_cheek_r",
+      "group": "body",
+      "category": "armor",
+      "friction": "0.22 0.003 0.0005",
+      "vol_cm3": 6.57,
+      "mass_g": 18.0,
+      "tris": 12,
+      "file": "assets/ze_pequeno_col/ze_pequeno_col_02_armor.stl"
+    },
+    "ze_pequeno_col_03_blade": {
+      "label": "ze_blade",
+      "group": "body",
+      "category": "blade",
+      "friction": "0.08 0.001 0.0001",
+      "vol_cm3": 1.82,
+      "mass_g": 36.0,
+      "tris": 12,
+      "file": "assets/ze_pequeno_col/ze_pequeno_col_03_blade.stl"
+    },
+    "ze_pequeno_col_04_battery": {
+      "label": "ze_bat_n20",
+      "group": "body",
+      "category": "battery",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 32.26,
+      "mass_g": 95.0,
+      "tris": 12,
+      "file": "assets/ze_pequeno_col/ze_pequeno_col_04_battery.stl"
+    },
+    "ze_pequeno_col_05_ballast": {
+      "label": "ze_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "vol_cm3": 6.55,
+      "mass_g": 100.0,
+      "tris": 12,
+      "file": "assets/ze_pequeno_col/ze_pequeno_col_05_ballast.stl"
+    }
+  }
+}

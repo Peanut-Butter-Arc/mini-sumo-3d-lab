@@ -1,0 +1,66 @@
+{
+  "source": "PERFIL FW/DOCS: mastromauro/SoldadoRaso (500g auto, ESP32+Bluepad32, 3\u00d7 VL53L0X + 2\u00d7 QRE1113)",
+  "license": "Sin licencia expl\u00edcita \u2014 carcasa representativa propia",
+  "target_body_g": 432.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 32.0,
+  "base_wheel_w_mm": 15.0,
+  "chassis_half_w_mm": 33.5,
+  "collision_meshes": {
+    "soldado_raso_col_00_chassis": {
+      "label": "soldado_chassis",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.28 0.004 0.001",
+      "vol_cm3": 139.5,
+      "mass_g": 180.0,
+      "tris": 20,
+      "file": "assets/soldado_raso_col/soldado_raso_col_00_chassis.stl"
+    },
+    "soldado_raso_col_01_blade": {
+      "label": "soldado_blade",
+      "group": "body",
+      "category": "blade",
+      "friction": "0.08 0.001 0.0001",
+      "vol_cm3": 1.91,
+      "mass_g": 32.0,
+      "tris": 12,
+      "file": "assets/soldado_raso_col/soldado_raso_col_01_blade.stl"
+    },
+    "soldado_raso_col_02_armor": {
+      "label": "soldado_visor",
+      "group": "body",
+      "category": "armor",
+      "friction": "0.25 0.004 0.001",
+      "vol_cm3": 3.92,
+      "mass_g": 18.0,
+      "tris": 12,
+      "file": "assets/soldado_raso_col/soldado_raso_col_02_armor.stl"
+    },
+    "soldado_raso_col_03_battery": {
+      "label": "soldado_bat_n20",
+      "group": "body",
+      "category": "battery",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 39.6,
+      "mass_g": 100.0,
+      "tris": 12,
+      "file": "assets/soldado_raso_col/soldado_raso_col_03_battery.stl"
+    },
+    "soldado_raso_col_04_ballast": {
+      "label": "soldado_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "vol_cm3": 6.72,
+      "mass_g": 102.0,
+      "tris": 12,
+      "file": "assets/soldado_raso_col/soldado_raso_col_04_ballast.stl"
+    }
+  }
+}

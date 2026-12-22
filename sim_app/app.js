@@ -295,6 +295,9 @@ function renderCardPortrait(arch) {
   const bgMap = {
     v1: 0x1b151a, v2: 0x101e23, mark84: 0x201711,
     v3_2wd_limpio: 0x0f1f2d, v3_2wd_alas: 0x0e2126, v3_2wd_arriba: 0x1d1429, v3_4wd_garras: 0x24131a,
+    cytron_mddrc5: 0x101f26, at4ni_atani: 0x241114, jlukas_dodeca: 0x0c201b,
+    celiobenj_gear24: 0x111b2e, manuel_robosumo: 0x0c1c2c, soldado_raso: 0x182012,
+    ze_pequeno: 0x211b0d, mini_kaisei: 0x260f13,
   };
   sc.background = new THREE.Color(bgMap[arch] || 0x111824);
   sc.add(new THREE.HemisphereLight(0xe0f2fe, 0x1e293b, 1.3));
@@ -422,6 +425,7 @@ for (const k of ["p1", "p2"]) {
 let catalog = { archetypes: {}, compounds: {}, motors: {}, batteries: {} };
 let localCfg = { p1: null, p2: null };
 let activeSlot = "p1";
+let rosterFilter = "all";
 let camMode = "iso";
 let lastState = null;
 let prevFollowPos = null;
@@ -503,8 +507,24 @@ const STAT_META = [
 ];
 
 function renderRoster() {
+  const entries = Object.entries(catalog.archetypes);
+  const nPropio = entries.filter(([, sp]) => (sp.category || "propio") === "propio").length;
+  const nCom = entries.filter(([, sp]) => sp.category === "comunidad").length;
+  document.querySelectorAll("#roster-filters .rf-btn").forEach((b) => {
+    const f = b.dataset.filter;
+    b.classList.toggle("active", f === rosterFilter);
+    if (f === "all") b.textContent = `Todos (${entries.length})`;
+    else if (f === "propio") b.textContent = `Propios (${nPropio})`;
+    else if (f === "comunidad") b.textContent = `Comunidad (${nCom})`;
+  });
+
+  const filtered = entries.filter(([, sp]) => {
+    if (rosterFilter === "all") return true;
+    return (sp.category || "propio") === rosterFilter;
+  });
+
   const gridEl = document.getElementById("roster-grid");
-  gridEl.innerHTML = Object.entries(catalog.archetypes).map(([key, sp]) => {
+  gridEl.innerHTML = filtered.map(([key, sp]) => {
     const isP1 = localCfg.p1?.archetype === key;
     const isP2 = localCfg.p2?.archetype === key;
     const cls = isP1 && isP2 ? "sel-both" : isP1 ? "sel-p1" : isP2 ? "sel-p2" : "";
@@ -525,8 +545,8 @@ function renderRoster() {
     card.addEventListener("click", () => selectArchetypeForActiveSlot(card.dataset.arch));
   });
 
-  // Precargar retratos WebGL en background para las 3 tarjetas
-  Object.entries(catalog.archetypes).forEach(([k, sp]) => {
+  // Precargar retratos WebGL en background
+  entries.forEach(([k, sp]) => {
     if (!bodyCache[k]) loadGLB(sp.glb, bodyCache, k, () => renderCardPortrait(k));
     if (sp.wing_r_glb && !wingRCache[k]) loadGLB(sp.wing_r_glb, wingRCache, k, () => renderCardPortrait(k));
     if (sp.wing_l_glb && !wingLCache[k]) loadGLB(sp.wing_l_glb, wingLCache, k, () => renderCardPortrait(k));
@@ -534,11 +554,25 @@ function renderRoster() {
   renderStatPanel();
 }
 
+document.querySelectorAll("#roster-filters .rf-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    rosterFilter = btn.dataset.filter || "all";
+    renderRoster();
+  });
+});
+
 function renderStatPanel() {
   const c = localCfg[activeSlot];
   if (!c || !catalog.archetypes[c.archetype]) return;
   const sp = catalog.archetypes[c.archetype];
+  const metaHtml = sp.repo_url ? `
+    <div class="sp-meta">
+      <span class="pill ${sp.asset_kind === "STL Real" ? "good" : "warn"}">${sp.asset_kind || "Ref."}</span>
+      <span class="pill ${sp.license === "MIT" ? "good" : ""}">${sp.license || "Sin lic."}</span>
+      <a class="sp-link" href="${sp.repo_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>` : "";
   document.getElementById("stat-panel").innerHTML = `
+    ${metaHtml}
     <p class="sp-desc">${sp.desc}</p>
     ${STAT_META.map(([k, lbl, col]) => `
       <div class="sbar-row">
@@ -654,7 +688,7 @@ function updateLabelsAndLegality() {
   document.getElementById("lbl-bal").textContent = `${Math.round(c.ballast_g)} g`;
   document.getElementById("lbl-ramp").textContent = `${Math.round(c.ramp_ms)} ms`;
 
-  const baseW = c.archetype === "mark84" ? 100.0 : 0.0;
+  const baseW = sp.base_chassis_w_mm ?? (c.archetype === "mark84" ? 100.0 : 0.0);
   const widthMm = Math.max(baseW, 2 * (sp.chassis_half_w_mm + c.wheel_w_mm));
   const scale = (c.wheel_d_mm / sp.base_wheel_d_mm) * (c.wheel_w_mm / sp.base_wheel_w_mm);
   const massG = (sp.body_g + (sp.wings_g || 0)) * (c.mass_scale || 1.0) + sp.num_motors * (sp.base_wheel_g * scale + c.ballast_g);

@@ -1,0 +1,76 @@
+{
+  "source": "REAL STL: AT4NI/Mini-Sumo (AT2_3_ANT.STL, +X fwd, +Z up)",
+  "license": "Sin licencia expl\u00edcita en repo (solo referencia local)",
+  "target_body_g": 434.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 30.0,
+  "base_wheel_w_mm": 14.0,
+  "chassis_half_w_mm": 29.5,
+  "collision_meshes": {
+    "at4ni_atani_col_00_chassis": {
+      "label": "at4ni_wedge",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.18 0.003 0.0005",
+      "vol_cm3": 58.25,
+      "mass_g": 140.0,
+      "tris": 12,
+      "file": "assets/at4ni_atani_col/at4ni_atani_col_00_chassis.stl"
+    },
+    "at4ni_atani_col_01_chassis": {
+      "label": "at4ni_core",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.32 0.005 0.001",
+      "vol_cm3": 59.58,
+      "mass_g": 115.0,
+      "tris": 12,
+      "file": "assets/at4ni_atani_col/at4ni_atani_col_01_chassis.stl"
+    },
+    "at4ni_atani_col_02_armor": {
+      "label": "at4ni_horns",
+      "group": "body",
+      "category": "armor",
+      "friction": "0.28 0.004 0.0005",
+      "vol_cm3": 15.87,
+      "mass_g": 20.0,
+      "tris": 12,
+      "file": "assets/at4ni_atani_col/at4ni_atani_col_02_armor.stl"
+    },
+    "at4ni_atani_col_03_blade": {
+      "label": "at4ni_blade",
+      "group": "body",
+      "category": "blade",
+      "friction": "0.08 0.001 0.0001",
+      "vol_cm3": 1.51,
+      "mass_g": 35.0,
+      "tris": 12,
+      "file": "assets/at4ni_atani_col/at4ni_atani_col_03_blade.stl"
+    },
+    "at4ni_atani_col_04_battery": {
+      "label": "at4ni_nano_bat",
+      "group": "body",
+      "category": "battery",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 12.1,
+      "mass_g": 54.0,
+      "tris": 12,
+      "file": "assets/at4ni_atani_col/at4ni_atani_col_04_battery.stl"
+    },
+    "at4ni_atani_col_05_ballast": {
+      "label": "at4ni_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "vol_cm3": 6.55,
+      "mass_g": 70.0,
+      "tris": 12,
+      "file": "assets/at4ni_atani_col/at4ni_atani_col_05_ballast.stl"
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "source": "PERFIL FW/DOCS: celiobenj/mini-sumo-robot-2024 (2nd place GEAR 2024, ESP32+Bluepad32+2\u00d7MG996R 360\u00b0)",
+  "license": "Sin licencia expl\u00edcita \u2014 carcasa representativa propia",
+  "target_body_g": 426.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 36.0,
+  "base_wheel_w_mm": 14.0,
+  "chassis_half_w_mm": 34.0,
+  "collision_meshes": {
+    "celiobenj_gear24_col_00_chassis": {
+      "label": "celio_chassis",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.28 0.004 0.001",
+      "vol_cm3": 172.79,
+      "mass_g": 180.0,
+      "tris": 16,
+      "file": "assets/celiobenj_gear24_col/celiobenj_gear24_col_00_chassis.stl"
+    },
+    "celiobenj_gear24_col_01_blade": {
+      "label": "celio_blade",
+      "group": "body",
+      "category": "blade",
+      "friction": "0.08 0.001 0.0001",
+      "vol_cm3": 2.22,
+      "mass_g": 28.0,
+      "tris": 12,
+      "file": "assets/celiobenj_gear24_col/celiobenj_gear24_col_01_blade.stl"
+    },
+    "celiobenj_gear24_col_02_motor": {
+      "label": "celio_mg996r_pair",
+      "group": "body",
+      "category": "motor",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 74.4,
+      "mass_g": 110.0,
+      "tris": 12,
+      "file": "assets/celiobenj_gear24_col/celiobenj_gear24_col_02_motor.stl"
+    },
+    "celiobenj_gear24_col_03_battery": {
+      "label": "celio_bat_esp",
+      "group": "body",
+      "category": "battery",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 15.6,
+      "mass_g": 56.0,
+      "tris": 12,
+      "file": "assets/celiobenj_gear24_col/celiobenj_gear24_col_03_battery.stl"
+    },
+    "celiobenj_gear24_col_04_ballast": {
+      "label": "celio_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "vol_cm3": 7.13,
+      "mass_g": 52.0,
+      "tris": 12,
+      "file": "assets/celiobenj_gear24_col/celiobenj_gear24_col_04_ballast.stl"
+    }
+  }
+}

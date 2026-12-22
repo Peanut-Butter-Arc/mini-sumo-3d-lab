@@ -1,0 +1,66 @@
+{
+  "source": "PERFIL FW/DOCS (MIT): Raiden-Team/mini-Kaisei-BluePill-legacy (STM32F103C8T6, Robochallenge BR 2024 / RSM 2025)",
+  "license": "Licencia MIT \u2014 carcasa representativa propia",
+  "target_body_g": 430.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 30.0,
+  "base_wheel_w_mm": 18.0,
+  "chassis_half_w_mm": 31.5,
+  "collision_meshes": {
+    "mini_kaisei_col_00_chassis": {
+      "label": "kaisei_chassis",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.22 0.004 0.0006",
+      "vol_cm3": 80.99,
+      "mass_g": 150.0,
+      "tris": 16,
+      "file": "assets/mini_kaisei_col/mini_kaisei_col_00_chassis.stl"
+    },
+    "mini_kaisei_col_01_blade": {
+      "label": "kaisei_blade",
+      "group": "body",
+      "category": "blade",
+      "friction": "0.08 0.001 0.0001",
+      "vol_cm3": 1.7,
+      "mass_g": 42.0,
+      "tris": 12,
+      "file": "assets/mini_kaisei_col/mini_kaisei_col_01_blade.stl"
+    },
+    "mini_kaisei_col_02_armor": {
+      "label": "kaisei_flag",
+      "group": "body",
+      "category": "armor",
+      "friction": "0.25 0.004 0.0005",
+      "vol_cm3": 2.21,
+      "mass_g": 14.0,
+      "tris": 12,
+      "file": "assets/mini_kaisei_col/mini_kaisei_col_02_armor.stl"
+    },
+    "mini_kaisei_col_03_battery": {
+      "label": "kaisei_jsumo_bat",
+      "group": "body",
+      "category": "battery",
+      "friction": "0.30 0.004 0.001",
+      "vol_cm3": 33.0,
+      "mass_g": 110.0,
+      "tris": 12,
+      "file": "assets/mini_kaisei_col/mini_kaisei_col_03_battery.stl"
+    },
+    "mini_kaisei_col_04_ballast": {
+      "label": "kaisei_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "vol_cm3": 6.8,
+      "mass_g": 114.0,
+      "tris": 12,
+      "file": "assets/mini_kaisei_col/mini_kaisei_col_04_ballast.stl"
+    }
+  }
+}

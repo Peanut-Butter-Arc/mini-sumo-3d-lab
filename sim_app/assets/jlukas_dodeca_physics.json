@@ -1,0 +1,46 @@
+{
+  "source": "REAL STL: jlukas1001/mini-sumo (chasis.stl + tapaDerecha/Izquierda.stl, Robotic People Fest champ)",
+  "license": "Sin licencia expl\u00edcita en repo (solo referencia local)",
+  "target_body_g": 434.0,
+  "wings_total_g": 0.0,
+  "wing_axis": null,
+  "wing_max_deg": 0.0,
+  "pivot_r_m": null,
+  "pivot_l_m": null,
+  "servo_stall_nm": 0.0,
+  "base_wheel_d_mm": 35.0,
+  "base_wheel_w_mm": 13.5,
+  "chassis_half_w_mm": 36.0,
+  "collision_meshes": {
+    "jlukas_dodeca_col_00_chassis": {
+      "label": "jlukas_dodeca_lower",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.18 0.003 0.0004",
+      "vol_cm3": 196.83,
+      "mass_g": 210.0,
+      "tris": 44,
+      "file": "assets/jlukas_dodeca_col/jlukas_dodeca_col_00_chassis.stl"
+    },
+    "jlukas_dodeca_col_01_armor": {
+      "label": "jlukas_dodeca_upper",
+      "group": "body",
+      "category": "armor",
+      "friction": "0.28 0.004 0.0005",
+      "vol_cm3": 80.14,
+      "mass_g": 110.0,
+      "tris": 44,
+      "file": "assets/jlukas_dodeca_col/jlukas_dodeca_col_01_armor.stl"
+    },
+    "jlukas_dodeca_col_02_ballast": {
+      "label": "jlukas_ballast_low",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.20 0.002 0.0002",
+      "vol_cm3": 13.82,
+      "mass_g": 114.0,
+      "tris": 12,
+      "file": "assets/jlukas_dodeca_col/jlukas_dodeca_col_02_ballast.stl"
+    }
+  }
+}
