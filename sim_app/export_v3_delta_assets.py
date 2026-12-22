@@ -36,15 +36,37 @@ Y_COM_MM = 40.5
 SHIFT_Z_MM = -2.5
 FRONT_TRIM_MM = -5.5
 X_PIVOT_MM = 48.0
-NOSE_BALLAST_G = 52.0
-REAR_BALLAST_G = 36.0
+NOSE_BALLAST_G = 45.0
+REAR_BALLAST_G = 112.0
 REAR_X_MM = -24.0
 WHEELS_G = 64.0
 TARGET_TOTAL_G = 498.0
 WING_ARM_G = 3.5
-WING_BLADE_G = 8.5
+WING_BLADE_G = 7.5
 PIVOT_R_CAD = (18.0, 87.3, 33.5)
 PIVOT_L_CAD = (-18.0, 87.3, 33.5)
+
+# REAL FIXED COMPONENT WEIGHTS (NEVER inflate/shrink TT motors, LiPo, PCB V2 or MG90S!)
+FIXED_MASS_G = {
+    "tt_motor_rl": 29.0,
+    "tt_motor_rr": 29.0,
+    "lipo_2s": 50.0,
+    "mg90s_overhead": 14.0,
+    "gear_1_12t": 1.25,
+    "gear_2_12t": 1.25,
+    "gear_3_12t": 1.25,
+    "gear_4_12t": 1.25,
+    "pcb_v2_fr4_base": 18.0,
+    "pcb_v2_esp32_pcb": 4.0,
+    "pcb_v2_tb6612_pcbs": 3.5,   # x2 modules = 7.0 g
+    "pcb_v2_jbat_body": 2.0,
+    "pcb_v2_mp1584_pcb": 2.5,
+    "pcb_v2_cbulk_bodies": 1.0,  # x2 caps = 2.0 g
+    "steel_blade_edge": 10.5,    # 0.8 mm stainless scraper + 3x M3 screws
+    "delta_armor_shell": 22.0,   # 1.2 mm hollow PLA+ canopy + 3D embossed logo (~22 g printed)
+    "front_blade_v3_arriba": 14.0, # tall 25 mm PLA+ front wedge
+    "chassis_2wd_v3_arriba": 46.0, # GT3 integrated rear chassis (~46 g printed)
+}
 
 
 def _cad_to_mj(verts_mm: np.ndarray, pivot_mj: list[float] | None = None) -> np.ndarray:
@@ -81,10 +103,10 @@ def _pbr_mat(lbl: str, rgba):
         return trimesh.visual.material.PBRMaterial(
             baseColorFactor=[42, 48, 58, 255], metallicFactor=0.20, roughnessFactor=0.50
         )
-    if any(k in ll for k in ("delta_fin", "delta_fang", "delta_cheek", "delta_logo_orange", "delta_ridge", "delta_tooth", "delta_visor", "delta_exhaust", "_rib")):
+    if any(k in ll for k in ("delta_fin", "delta_fang", "delta_cheek", "delta_logo_orange", "delta_ridge", "delta_tooth", "delta_visor", "delta_exhaust", "delta_afterburner", "delta_diffuser", "delta_gt3_wing", "_rib")):
         return trimesh.visual.material.PBRMaterial(
             baseColorFactor=[249, 95, 0, 255], metallicFactor=0.14, roughnessFactor=0.32,
-            emissiveFactor=[0.55, 0.16, 0.0] if ("visor_eye" in ll or "exhaust" in ll) else [0.06, 0.015, 0.0],
+            emissiveFactor=[0.62, 0.18, 0.0] if ("visor_eye" in ll or "afterburner" in ll or "exhaust" in ll) else [0.06, 0.015, 0.0],
         )
     if "blade_side" in ll or "steel" in ll or "screw" in ll or "pin_" in ll:
         return trimesh.visual.material.PBRMaterial(
@@ -241,7 +263,7 @@ def main() -> None:
             gi += 1
 
             # Collision hulls (skip decorative tiny trims/ribs/bezel/screws)
-            if any(skip in ll for skip in ("screw", "pin_", "header", "smd", "pot_dial", "ant", "ics", "j5v", "delta_fin", "delta_fang", "delta_cheek", "delta_logo", "delta_ridge", "delta_tooth", "delta_visor", "delta_exhaust", "delta_tail_spike", "delta_rear_horn", "delta_fender", "_rib")):
+            if any(skip in ll for skip in ("screw", "pin_", "header", "smd", "pot_dial", "ant", "ics", "j5v", "delta_fin", "delta_fang", "delta_cheek", "delta_logo", "delta_ridge", "delta_tooth", "delta_visor", "delta_exhaust", "delta_afterburner", "delta_diffuser", "delta_gt3_wing", "delta_tail_spike", "delta_rear_horn", "delta_fender", "_rib")):
                 continue
             if s.volume < 350.0 and not any(k in ll for k in ("steel", "blade_side", "blade_edge", "arm_up")):
                 continue
@@ -286,36 +308,55 @@ def main() -> None:
             cm_new[cname] = entry
             ci += 1
 
-    # Add exact 498.0 g legal mass scaling + nose (52 g) & rear (36 g) steel ballast bars!
-    target_body_g = round(TARGET_TOTAL_G - WHEELS_G - wings_mass_total, 2)
-    non_bal_target = target_body_g - NOSE_BALLAST_G - REAR_BALLAST_G
-    scale = non_bal_target / max(body_mass_raw, 1.0)
-    for k, entry in cm_new.items():
+    # Assign EXACT fixed real-world COTS masses (ZERO shrinking of TT motors, LiPo, PCB V2, or MG90S!)
+    # Only the remaining budget up to 498.0 g goes into real low-CG steel floor ballast!
+    fixed_counts = {}
+    for entry in cm_new.values():
         if entry["group"] == "body":
-            entry["mass_g"] = round(entry["mass_g"] * scale, 2)
+            lbl = entry["label"]
+            fixed_counts[lbl] = fixed_counts.get(lbl, 0) + 1
+    fixed_sum = 0.0
+    for entry in cm_new.values():
+        if entry["group"] == "body":
+            lbl = entry["label"]
+            if lbl in FIXED_MASS_G:
+                # Split across multiple pieces of same label (e.g. MG90S body/ears, chassis pieces)
+                if lbl in ("chassis_2wd_v3_arriba", "mg90s_overhead"):
+                    same = [e for e in cm_new.values() if e["group"] == "body" and e["label"] == lbl]
+                    sv = sum(e["vol_cm3"] for e in same) or 1.0
+                    entry["mass_g"] = round(FIXED_MASS_G[lbl] * (entry["vol_cm3"] / sv), 2)
+                else:
+                    entry["mass_g"] = round(FIXED_MASS_G[lbl], 2)
+            else:
+                entry["mass_g"] = round(max(0.5, entry["vol_cm3"] * 1.24), 2)
+            fixed_sum += entry["mass_g"]
+
+    ballast_budget = round(TARGET_TOTAL_G - WHEELS_G - wings_mass_total - fixed_sum, 2)
+    nose_g = round(ballast_budget * (NOSE_BALLAST_G / (NOSE_BALLAST_G + REAR_BALLAST_G)), 2)
+    rear_g = round(ballast_budget - nose_g, 2)
 
     steel_mat = trimesh.visual.material.PBRMaterial(
         baseColorFactor=[180, 192, 208, 255], metallicFactor=0.92, roughnessFactor=0.22
     )
-    nose_box = trimesh.creation.box(extents=[0.012, 0.060, 0.0052])
-    nose_box.apply_translation([front_x_max - 0.015, 0.0, 0.0036])
+    nose_box = trimesh.creation.box(extents=[0.012, 0.060, 0.0056])
+    nose_box.apply_translation([front_x_max - 0.015, 0.0, 0.0038])
     nose_box.fix_normals()
     nose_box.export(str(col_dir / f"{prefix}_col_nose_ballast.stl"))
     cm_new[f"{prefix}_col_nose_ballast"] = {
         "label": "steel_nose_ballast", "group": "body", "category": "ballast",
-        "friction": "0.18 0.002 0.0002", "mass_g": NOSE_BALLAST_G, "tris": int(len(nose_box.faces)),
+        "friction": "0.18 0.002 0.0002", "mass_g": nose_g, "tris": int(len(nose_box.faces)),
         "file": f"assets/{prefix}_col/{prefix}_col_nose_ballast.stl",
     }
     nv = nose_box.copy(); nv.visual = trimesh.visual.TextureVisuals(material=steel_mat)
     body_scene.add_geometry(nv, node_name="steel_nose_ballast", geom_name="steel_nose_ballast")
 
-    rear_box = trimesh.creation.box(extents=[0.014, 0.056, 0.0058])
-    rear_box.apply_translation([REAR_X_MM * 0.001, 0.0, 0.0039])
+    rear_box = trimesh.creation.box(extents=[0.014, 0.056, 0.0068])
+    rear_box.apply_translation([REAR_X_MM * 0.001, 0.0, 0.0044])
     rear_box.fix_normals()
     rear_box.export(str(col_dir / f"{prefix}_col_rear_ballast.stl"))
     cm_new[f"{prefix}_col_rear_ballast"] = {
         "label": "steel_rear_ballast", "group": "body", "category": "ballast",
-        "friction": "0.18 0.002 0.0002", "mass_g": REAR_BALLAST_G, "tris": int(len(rear_box.faces)),
+        "friction": "0.18 0.002 0.0002", "mass_g": rear_g, "tris": int(len(rear_box.faces)),
         "file": f"assets/{prefix}_col/{prefix}_col_rear_ballast.stl",
     }
     rv = rear_box.copy(); rv.visual = trimesh.visual.TextureVisuals(material=steel_mat)
@@ -352,8 +393,8 @@ def main() -> None:
         "target_body_g": sum_b,
         "wings_total_g": sum_w,
         "shift_z_mm": SHIFT_Z_MM,
-        "nose_ballast_g": NOSE_BALLAST_G,
-        "rear_ballast_g": REAR_BALLAST_G,
+        "nose_ballast_g": nose_g,
+        "rear_ballast_g": rear_g,
         "base_wheel_d_mm": 32.0,
         "base_wheel_w_mm": 17.5,
         "wing_axis": "x",
@@ -369,7 +410,7 @@ def main() -> None:
     img = Image.open(tex_path).convert("RGB").resize((280, 176), Image.Resampling.LANCZOS)
     img.save(ASSETS / f"thumb_{prefix}.png")
 
-    print(f"[DELTA EXPORT] GLB meshes={gi}+3 | col hulls={ci}+2 | body={sum_b:.1f}g + wings={sum_w:.1f}g + wheels={WHEELS_G:.1f}g = {sum_b+sum_w+WHEELS_G:.1f}g | frontX={front_x_max*1000:.1f}mm")
+    print(f"[DELTA EXPORT] GLB meshes={gi}+3 | col hulls={ci}+2 | fixed_body={fixed_sum:.1f}g + ballast={nose_g:.1f}+{rear_g:.1f}g + wings={sum_w:.1f}g + wheels={WHEELS_G:.1f}g = {sum_b+sum_w+WHEELS_G:.1f}g | frontX={front_x_max*1000:.1f}mm")
 
 
 if __name__ == "__main__":

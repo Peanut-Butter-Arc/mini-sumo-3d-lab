@@ -267,10 +267,10 @@ ROBOT_SPECS = {
         "stats": {"traccion": 90, "empuje": 90, "velocidad": 62, "estabilidad": 95, "eficiencia": 86},
     },
     "v3_2wd_arriba": {
-        "label": "DELTA APEX · Anáhuac",
+        "label": "DELTA APEX · v3.7",
         "short": "DELTA APEX",
-        "source": "Logo 3D · Full Armor",
-        "desc": "Cuerpo completo agresivo: logo DELTA en relieve 3D imprimible, cola con púas, ojos en V, colmillos y guadañas (498 g).",
+        "source": "GT3 · Cuña Alta 25mm",
+        "desc": "Pesos COTS fijos (TT 29g, LiPo 50g), 45/112 g acero, cuña alta, cola GT3 y logo 3D (498 g).",
         "glb": "./assets/v3_2wd_arriba_body.glb",
         "wing_r_glb": "./assets/v3_2wd_arriba_wing_r.glb",
         "wing_l_glb": "./assets/v3_2wd_arriba_wing_l.glb",
@@ -1087,7 +1087,7 @@ def start_http_server(http_port: int = HTTP_PORT, ws_port: int = WS_PORT) -> soc
                 body = json.dumps({
                     "ok": True,
                     "app": "Mini-Sumo-3D-Lab",
-                    "version": "3.6.0",
+                    "version": "3.7.0",
                     "http_port": http_port,
                     "ws_port": ws_port,
                     "sys_hw": SYS_HW,
