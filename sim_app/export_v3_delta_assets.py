@@ -69,24 +69,26 @@ def _rgba(obj):
 
 def _pbr_mat(lbl: str, rgba):
     ll = lbl.lower()
-    if "delta_armor" in ll or ("arm_up" in ll and "_rib" not in ll) or "front_blade" in ll:
-        # Matte stealth obsidian catches crisp specular highlights without turning flat black!
+    if any(k in ll for k in ("delta_armor", "delta_rear_armor", "delta_rear_horn", "delta_fender", "front_blade")) or ("arm_up" in ll and "_rib" not in ll):
+        # Matte stealth obsidian catches crisp specular rim lighting without flattening black!
         return trimesh.visual.material.PBRMaterial(
             baseColorFactor=[26, 30, 38, 255], metallicFactor=0.25, roughnessFactor=0.44
         )
+    if "delta_tail_spike" in ll:
+        # Center spike orange, outer spikes obsidian
+        return trimesh.visual.material.PBRMaterial(baseColorFactor=list(rgba), metallicFactor=0.22, roughnessFactor=0.38)
     if "chassis_2wd" in ll:
         return trimesh.visual.material.PBRMaterial(
             baseColorFactor=[42, 48, 58, 255], metallicFactor=0.20, roughnessFactor=0.50
         )
-    if any(k in ll for k in ("delta_fin", "delta_fang", "delta_cheek", "delta_bezel", "delta_logo_bezel", "delta_ridge", "delta_tooth", "delta_visor", "_rib")):
-        # Vibrant blazing DELTA racing orange with subtle satin clearcoat sheen
+    if any(k in ll for k in ("delta_fin", "delta_fang", "delta_cheek", "delta_logo_orange", "delta_ridge", "delta_tooth", "delta_visor", "delta_exhaust", "_rib")):
         return trimesh.visual.material.PBRMaterial(
-            baseColorFactor=[249, 95, 0, 255], metallicFactor=0.14, roughnessFactor=0.34,
-            emissiveFactor=[0.38, 0.11, 0.0] if "visor_eye" in ll else [0.06, 0.015, 0.0],
+            baseColorFactor=[249, 95, 0, 255], metallicFactor=0.14, roughnessFactor=0.32,
+            emissiveFactor=[0.55, 0.16, 0.0] if ("visor_eye" in ll or "exhaust" in ll) else [0.06, 0.015, 0.0],
         )
     if "blade_side" in ll or "steel" in ll or "screw" in ll or "pin_" in ll:
         return trimesh.visual.material.PBRMaterial(
-            baseColorFactor=[208, 218, 232, 255], metallicFactor=0.88, roughnessFactor=0.24
+            baseColorFactor=[212, 222, 236, 255], metallicFactor=0.90, roughnessFactor=0.22
         )
     metallic = 0.72 if "metal" in ll else 0.08
     rough = 0.36 if "gear_" in ll else 0.52
@@ -239,7 +241,7 @@ def main() -> None:
             gi += 1
 
             # Collision hulls (skip decorative tiny trims/ribs/bezel/screws)
-            if any(skip in ll for skip in ("screw", "pin_", "header", "smd", "pot_dial", "ant", "ics", "j5v", "delta_fin", "delta_fang", "delta_cheek", "delta_logo", "delta_ridge", "delta_tooth", "delta_visor", "_rib")):
+            if any(skip in ll for skip in ("screw", "pin_", "header", "smd", "pot_dial", "ant", "ics", "j5v", "delta_fin", "delta_fang", "delta_cheek", "delta_logo", "delta_ridge", "delta_tooth", "delta_visor", "delta_exhaust", "delta_tail_spike", "delta_rear_horn", "delta_fender", "_rib")):
                 continue
             if s.volume < 350.0 and not any(k in ll for k in ("steel", "blade_side", "blade_edge", "arm_up")):
                 continue
@@ -319,9 +321,23 @@ def main() -> None:
     rv = rear_box.copy(); rv.visual = trimesh.visual.TextureVisuals(material=steel_mat)
     body_scene.add_geometry(rv, node_name="steel_rear_ballast", geom_name="steel_rear_ballast")
 
-    # Add UV-mapped DELTA · ROBÓTICA ANÁHUAC QUERÉTARO plaque!
-    logo_quad = _build_logo_quad_mj(tex_path, shift_z_m)
-    body_scene.add_geometry(logo_quad, node_name="delta_logo_decal", geom_name="delta_logo_decal")
+    # Add TRUE 3D EMBOSSED DELTA · ROBOTICA ANAHUAC QUERETARO relief directly into GLB (casts real 3D shadows!)
+    mb_cad, mw_cad = delta.get_logo_relief_world_cad(CAD_DIR / "delta_logo_src.png", width_mm=54.0, z_base=0.6)
+    mb_cad.vertices = _cad_to_mj(np.asarray(mb_cad.vertices, dtype=np.float64), pivot_mj=None)
+    mb_cad.vertices[:, 2] += shift_z_m
+    mb_cad.fix_normals()
+    mb_cad.visual = trimesh.visual.TextureVisuals(
+        material=trimesh.visual.material.PBRMaterial(baseColorFactor=[18, 20, 26, 255], metallicFactor=0.18, roughnessFactor=0.45)
+    )
+    body_scene.add_geometry(mb_cad, node_name="delta_logo_3d_black", geom_name="delta_logo_3d_black")
+
+    mw_cad.vertices = _cad_to_mj(np.asarray(mw_cad.vertices, dtype=np.float64), pivot_mj=None)
+    mw_cad.vertices[:, 2] += shift_z_m
+    mw_cad.fix_normals()
+    mw_cad.visual = trimesh.visual.TextureVisuals(
+        material=trimesh.visual.material.PBRMaterial(baseColorFactor=[250, 252, 255, 255], metallicFactor=0.04, roughnessFactor=0.30, emissiveFactor=[0.08, 0.08, 0.09])
+    )
+    body_scene.add_geometry(mw_cad, node_name="delta_logo_3d_white", geom_name="delta_logo_3d_white")
 
     body_scene.export(str(ASSETS / f"{prefix}_body.glb"))
     wr_scene.export(str(ASSETS / f"{prefix}_wing_r.glb"))

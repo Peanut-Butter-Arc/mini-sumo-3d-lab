@@ -1,7 +1,7 @@
 {
   "source": "cad_v3_2wd_brazos_arriba/build_delta_edition.py (DELTA Anahuac Qro Stealth)",
   "y_com_mm": 40.5,
-  "target_body_g": 409.98,
+  "target_body_g": 410.0,
   "wings_total_g": 24.0,
   "shift_z_mm": -2.5,
   "nose_ballast_g": 52.0,
@@ -28,7 +28,7 @@
       "category": "chassis",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 1.75,
-      "mass_g": 2.27,
+      "mass_g": 2.3,
       "tris": 28,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_00_chassis.stl"
     },
@@ -38,7 +38,7 @@
       "category": "chassis",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 53.7,
-      "mass_g": 69.78,
+      "mass_g": 70.55,
       "tris": 40,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_01_chassis.stl"
     },
@@ -48,7 +48,7 @@
       "category": "blade",
       "friction": "0.08 0.001 0.0001",
       "vol_cm3": 7.43,
-      "mass_g": 9.65,
+      "mass_g": 9.76,
       "tris": 32,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_02_blade.stl"
     },
@@ -58,7 +58,7 @@
       "category": "blade",
       "friction": "0.08 0.001 0.0001",
       "vol_cm3": 1.12,
-      "mass_g": 9.25,
+      "mass_g": 9.35,
       "tris": 26,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_03_blade.stl"
     },
@@ -68,7 +68,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 23.97,
-      "mass_g": 46.48,
+      "mass_g": 46.99,
       "tris": 260,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_04_motor.stl"
     },
@@ -78,7 +78,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 23.97,
-      "mass_g": 46.48,
+      "mass_g": 46.99,
       "tris": 260,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_05_motor.stl"
     },
@@ -88,7 +88,7 @@
       "category": "battery",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 25.92,
-      "mass_g": 58.4,
+      "mass_g": 59.05,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_06_battery.stl"
     },
@@ -98,7 +98,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 5.35,
-      "mass_g": 10.38,
+      "mass_g": 10.5,
       "tris": 238,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_07_pcb.stl"
     },
@@ -108,7 +108,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.49,
-      "mass_g": 0.94,
+      "mass_g": 0.95,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_08_pcb.stl"
     },
@@ -118,7 +118,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.5,
-      "mass_g": 0.97,
+      "mass_g": 0.98,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_09_pcb.stl"
     },
@@ -128,7 +128,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.5,
-      "mass_g": 0.97,
+      "mass_g": 0.98,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_10_pcb.stl"
     },
@@ -138,7 +138,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.62,
-      "mass_g": 1.2,
+      "mass_g": 1.22,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_11_pcb.stl"
     },
@@ -148,7 +148,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.6,
-      "mass_g": 1.16,
+      "mass_g": 1.17,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_12_pcb.stl"
     },
@@ -158,7 +158,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 1.09,
-      "mass_g": 2.12,
+      "mass_g": 2.14,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_13_pcb.stl"
     },
@@ -168,7 +168,7 @@
       "category": "pcb",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 1.09,
-      "mass_g": 2.12,
+      "mass_g": 2.14,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_14_pcb.stl"
     },
@@ -178,7 +178,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 6.26,
-      "mass_g": 12.13,
+      "mass_g": 12.27,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_15_motor.stl"
     },
@@ -188,7 +188,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.99,
-      "mass_g": 1.92,
+      "mass_g": 1.94,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_16_motor.stl"
     },
@@ -198,7 +198,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.44,
-      "mass_g": 0.85,
+      "mass_g": 0.86,
       "tris": 192,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_17_motor.stl"
     },
@@ -208,7 +208,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.47,
-      "mass_g": 0.9,
+      "mass_g": 0.91,
       "tris": 190,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_18_motor.stl"
     },
@@ -218,7 +218,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.47,
-      "mass_g": 0.9,
+      "mass_g": 0.91,
       "tris": 190,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_19_motor.stl"
     },
@@ -228,7 +228,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.47,
-      "mass_g": 0.9,
+      "mass_g": 0.91,
       "tris": 190,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_20_motor.stl"
     },
@@ -238,7 +238,7 @@
       "category": "motor",
       "friction": "0.32 0.005 0.001",
       "vol_cm3": 0.47,
-      "mass_g": 0.9,
+      "mass_g": 0.91,
       "tris": 190,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_21_motor.stl"
     },
@@ -247,50 +247,60 @@
       "group": "body",
       "category": "armor",
       "friction": "0.26 0.004 0.0004",
-      "vol_cm3": 31.79,
-      "mass_g": 41.31,
+      "vol_cm3": 24.41,
+      "mass_g": 32.07,
       "tris": 28,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_22_armor.stl"
     },
-    "v3_2wd_arriba_col_23_weapon": {
+    "v3_2wd_arriba_col_23_chassis": {
+      "label": "delta_rear_armor",
+      "group": "body",
+      "category": "chassis",
+      "friction": "0.32 0.005 0.001",
+      "vol_cm3": 4.68,
+      "mass_g": 6.15,
+      "tris": 16,
+      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_23_chassis.stl"
+    },
+    "v3_2wd_arriba_col_24_weapon": {
       "label": "arm_up_left_v3",
       "group": "wing_l",
       "category": "weapon",
       "friction": "0.28 0.004 0.0004",
-      "vol_cm3": 2.27,
+      "vol_cm3": 2.66,
       "mass_g": 3.5,
-      "tris": 20,
-      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_23_weapon.stl"
+      "tris": 24,
+      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_24_weapon.stl"
     },
-    "v3_2wd_arriba_col_24_blade": {
+    "v3_2wd_arriba_col_25_blade": {
       "label": "blade_side_left_v3",
       "group": "wing_l",
       "category": "blade",
       "friction": "0.08 0.001 0.0001",
-      "vol_cm3": 1.73,
+      "vol_cm3": 1.63,
       "mass_g": 8.5,
-      "tris": 16,
-      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_24_blade.stl"
+      "tris": 20,
+      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_25_blade.stl"
     },
-    "v3_2wd_arriba_col_25_weapon": {
+    "v3_2wd_arriba_col_26_weapon": {
       "label": "arm_up_right_v3",
       "group": "wing_r",
       "category": "weapon",
       "friction": "0.28 0.004 0.0004",
-      "vol_cm3": 2.27,
+      "vol_cm3": 2.66,
       "mass_g": 3.5,
-      "tris": 20,
-      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_25_weapon.stl"
+      "tris": 24,
+      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_26_weapon.stl"
     },
-    "v3_2wd_arriba_col_26_blade": {
+    "v3_2wd_arriba_col_27_blade": {
       "label": "blade_side_right_v3",
       "group": "wing_r",
       "category": "blade",
       "friction": "0.08 0.001 0.0001",
-      "vol_cm3": 1.73,
+      "vol_cm3": 1.63,
       "mass_g": 8.5,
-      "tris": 16,
-      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_26_blade.stl"
+      "tris": 20,
+      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_27_blade.stl"
     },
     "v3_2wd_arriba_col_nose_ballast": {
       "label": "steel_nose_ballast",
