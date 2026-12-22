@@ -86,8 +86,8 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [System.IO.Compression.ZipFile]::CreateFromDirectory($AppOut, $PayloadZip, [System.IO.Compression.CompressionLevel]::Optimal, $false)
 Write-Host ("Payload ZIP size: {0:N2} MB" -f ((Get-Item $PayloadZip).Length / 1MB))
 
-Write-Host "[5/5] Compiling Mini-Sumo-3D-Lab-Setup-v3.6.0.exe..."
-$SetupExe = Join-Path $DistDir "Mini-Sumo-3D-Lab-Setup-v3.6.0.exe"
+Write-Host "[5/5] Compiling Mini-Sumo-3D-Lab-Setup-v3.7.0.exe..."
+$SetupExe = Join-Path $DistDir "Mini-Sumo-3D-Lab-Setup-v3.7.0.exe"
 if (Test-Path $SetupExe) { Remove-Item -Force $SetupExe }
 
 & $Csc /target:winexe /platform:x64 /optimize+ `
