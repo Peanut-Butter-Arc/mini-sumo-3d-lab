@@ -267,10 +267,10 @@ ROBOT_SPECS = {
         "stats": {"traccion": 90, "empuje": 90, "velocidad": 62, "estabilidad": 95, "eficiencia": 86},
     },
     "v3_2wd_arriba": {
-        "label": "V3 · Brazos Arriba",
-        "short": "V3 Arriba",
-        "source": "PCB V2 + MG90S",
-        "desc": "Alas ligeras (24 g, -11 mm, -5.5 mm atrás), 52 g frente + 36 g atrás, 498 g exactos.",
+        "label": "V3 Arriba · DELTA",
+        "short": "DELTA",
+        "source": "PCB V2 · Anáhuac Qro",
+        "desc": "Edición DELTA: blindaje stealth con logo Anáhuac Qro, alas 24 g, 52/36 g acero, 498 g.",
         "glb": "./assets/v3_2wd_arriba_body.glb",
         "wing_r_glb": "./assets/v3_2wd_arriba_wing_r.glb",
         "wing_l_glb": "./assets/v3_2wd_arriba_wing_l.glb",
@@ -1087,7 +1087,7 @@ def start_http_server(http_port: int = HTTP_PORT, ws_port: int = WS_PORT) -> soc
                 body = json.dumps({
                     "ok": True,
                     "app": "Mini-Sumo-3D-Lab",
-                    "version": "3.4.1",
+                    "version": "3.5.0",
                     "http_port": http_port,
                     "ws_port": ws_port,
                     "sys_hw": SYS_HW,
