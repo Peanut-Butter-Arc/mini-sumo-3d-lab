@@ -422,7 +422,7 @@ for (const k of ["p1", "p2"]) {
 }
 
 // ── ESTADO Y CATÁLOGO ────────────────────────────────────────────────────
-let catalog = { archetypes: {}, compounds: {}, motors: {}, batteries: {} };
+let catalog = { archetypes: {}, compounds: {}, motors: {}, drivers: {}, batteries: {} };
 let localCfg = { p1: null, p2: null };
 let activeSlot = "p1";
 let rosterFilter = "all";
@@ -571,9 +571,13 @@ function renderStatPanel() {
       <span class="pill ${sp.license === "MIT" ? "good" : ""}">${sp.license || "Sin lic."}</span>
       <a class="sp-link" href="${sp.repo_url}" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>` : "";
+  const hwHtml = sp.hw_summary ? `<div class="sp-hw">${sp.hw_summary}</div>` : "";
+  const noteHtml = sp.fidelity_note ? `<div class="sp-note">${sp.fidelity_note}</div>` : "";
   document.getElementById("stat-panel").innerHTML = `
     ${metaHtml}
+    ${hwHtml}
     <p class="sp-desc">${sp.desc}</p>
+    ${noteHtml}
     ${STAT_META.map(([k, lbl, col]) => `
       <div class="sbar-row">
         <span>${lbl}</span>
@@ -593,10 +597,11 @@ function selectArchetypeForActiveSlot(arch) {
     wheel_w_mm: sp.base_wheel_w_mm,
     ballast_g: sp.default_ballast_g,
     motor: sp.default_motor,
-    battery: "lipo_80",
+    driver: sp.default_driver || (sp.parallel_tb_ch ? "tb6612_parallel" : "tb6612_single"),
+    battery: sp.default_battery || "lipo_80",
     buck: "MP1584EN",
     c_bulk_uf: 1000,
-    ramp_ms: 180,
+    ramp_ms: sp.default_ramp_ms ?? 180,
     ai_style: prevAi,
     mu_override: 0,
     mass_scale: 1.0,
@@ -617,6 +622,7 @@ const elD = document.getElementById("cfg-d");
 const elW = document.getElementById("cfg-w");
 const elBal = document.getElementById("cfg-bal");
 const elMot = document.getElementById("cfg-motor");
+const elDrv = document.getElementById("cfg-driver");
 const elBat = document.getElementById("cfg-battery");
 const elBuck = document.getElementById("cfg-buck");
 const elCBulk = document.getElementById("cfg-cbulk");
@@ -632,6 +638,8 @@ function fillSelects() {
     .map(([k, v]) => `<option value="${k}">${v.label} (μ=${v.mu})</option>`).join("");
   elMot.innerHTML = Object.entries(catalog.motors)
     .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
+  elDrv.innerHTML = Object.entries(catalog.drivers || {})
+    .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
   elBat.innerHTML = Object.entries(catalog.batteries)
     .map(([k, v]) => `<option value="${k}">${v.label}</option>`).join("");
   syncFormFromCfg();
@@ -645,6 +653,7 @@ function syncFormFromCfg() {
   elW.value = c.wheel_w_mm;
   elBal.value = c.ballast_g;
   elMot.value = c.motor;
+  if (elDrv && c.driver) elDrv.value = c.driver;
   elBat.value = c.battery;
   elBuck.value = c.buck;
   elCBulk.value = String(c.c_bulk_uf);
@@ -666,6 +675,7 @@ function readFormToCfg() {
   c.wheel_w_mm = parseFloat(elW.value);
   c.ballast_g = parseFloat(elBal.value);
   c.motor = elMot.value;
+  if (elDrv && elDrv.value) c.driver = elDrv.value;
   c.battery = elBat.value;
   c.buck = elBuck.value;
   c.c_bulk_uf = parseFloat(elCBulk.value);
@@ -720,7 +730,7 @@ document.querySelectorAll(".slot-tab").forEach((b) => {
 document.querySelectorAll("select, input[type='range']").forEach((el) => {
   el.addEventListener("change", () => el.blur());
 });
-[elComp, elD, elW, elBal, elMot, elBat, elBuck, elCBulk, elAi, elRamp, elCalMu, elCalMass, elCalRa, elCalRbat].forEach((el) => {
+[elComp, elD, elW, elBal, elMot, elDrv, elBat, elBuck, elCBulk, elAi, elRamp, elCalMu, elCalMass, elCalRa, elCalRbat].forEach((el) => {
   el.addEventListener("input", readFormToCfg);
   el.addEventListener("change", readFormToCfg);
 });
@@ -830,8 +840,8 @@ function pushScope(t1, t2) {
   for (let g = 1; g < 4; g++) {
     sctx.beginPath(); sctx.moveTo(0, (H * g) / 4); sctx.lineTo(W, (H * g) / 4); sctx.stroke();
   }
-  // Línea punteada 8.0 A límite AO3401A
-  const y8 = H - (8.0 / 11.0) * (H - 8) - 4;
+  // Línea punteada 8.0 A límite AO3401A (escala 0–18 A para soportar 3S + GM25)
+  const y8 = H - (8.0 / 18.0) * (H - 8) - 4;
   sctx.save(); sctx.setLineDash([4, 3]); sctx.strokeStyle = "rgba(239,68,68,.55)";
   sctx.beginPath(); sctx.moveTo(0, y8); sctx.lineTo(W, y8); sctx.stroke(); sctx.restore();
 
@@ -845,10 +855,10 @@ function pushScope(t1, t2) {
     });
     sctx.stroke();
   };
-  draw(hist.i1, "#f97316", 11.0);
-  draw(hist.i2, "#14b8a6", 11.0);
-  draw(hist.v1, "#f59e0b", 10.8);
-  draw(hist.v2, "#60a5fa", 10.8);
+  draw(hist.i1, "#f97316", 18.0);
+  draw(hist.i2, "#14b8a6", 18.0);
+  draw(hist.v1, "#f59e0b", 14.0);
+  draw(hist.v2, "#60a5fa", 14.0);
 }
 
 function updateTelemetryCard(slot, tel) {
@@ -862,12 +872,14 @@ function updateTelemetryCard(slot, tel) {
   document.getElementById(`${slot}-rpm`).textContent = `${Math.round(tel.rpm)}`;
   document.getElementById(`${slot}-ttb`).textContent = `${tel.t_tb.toFixed(1)} °C`;
   document.getElementById(`${slot}-tmos`).textContent = `${tel.t_mos.toFixed(1)} °C`;
+  const dl = document.getElementById(`${slot}-drv-lbl`);
+  if (dl) dl.textContent = `T° ${tel.driver_short || "TB6612"}`;
 
   const faults = [];
   if (tel.brownout) faults.push("BROWNOUT <4V");
-  if (tel.overcurrent) faults.push("AO3401 >8A");
+  if (tel.overcurrent) faults.push("SOBRECORR.");
   if (tel.gear_strip) faults.push("BARRIDO ENGRANE");
-  if (tel.tb_shutdown) faults.push("TB6612 155°C");
+  if (tel.tb_shutdown) faults.push(`${tel.driver_short || "DRV"} ${tel.driver_t_shut || 155}°C`);
   if (tel.ring_out) faults.push("FUERA DE DOHYO");
 
   const b = document.getElementById(`${slot}-badge`);

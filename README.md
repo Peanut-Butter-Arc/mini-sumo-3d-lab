@@ -2,9 +2,16 @@
 
 Ecosistema completo para diseñar, fabricar, programar y validar robots **Mini-Sumo de competencia (`≤ 100 × 100 mm`, `≤ 500 g`)**:
 
-- **Instalador Windows nativo (`Mini-Sumo-3D-Lab-Setup-v3.8.0.exe`)**: **NO requiere Python**, **NO ejecuta `pip`**, cero ventanas `.bat` bloqueadas. Instala en `%LOCALAPPDATA%\Programs\MiniSumo3DLab` (sin pedir Administrador), crea accesos directos en **Escritorio / Menú Inicio**, incluye desinstalador, abre puertos aislados si hay una versión anterior ejecutándose, muestra tu **CPU/GPU/RAM** y usa GPU dedicada (`--force-high-performance-gpu`, `powerPreference: "high-performance"`).
+- **Instalador Windows nativo (`Mini-Sumo-3D-Lab-Setup-v3.9.0.exe`)**: **NO requiere Python**, **NO ejecuta `pip`**, cero ventanas `.bat` bloqueadas. Instala en `%LOCALAPPDATA%\Programs\MiniSumo3DLab` (sin pedir Administrador), crea accesos directos en **Escritorio / Menú Inicio**, incluye desinstalador, abre puertos aislados si hay una versión anterior ejecutándose, muestra tu **CPU/GPU/RAM** y usa GPU dedicada (`--force-high-performance-gpu`, `powerPreference: "high-performance"`).
 - **Controles de Xbox reales (USB o Bluetooth)** vía `Gamepad API`: hasta **2 controles simultáneos**, modos **Arcade / Tank**, zona muerta ajustable, vibración háptica (rumble) y atajos (`A` Alas, `B` E-STOP, `X` Inversión, `Y` Round, `Start` Pausa).
 - **Hardware Local (ESP32-C3 real)** vía `hardware_bridge.py`: **`pyserial` ya embebido** en el Setup para **USB-C Serial (`115200 baud`)** + **Wi-Fi AP (`http://192.168.4.1`)**, telemetría real (`VBAT`, `L/R %`, piso) y botón **`E-STOP`** (`Esc` / Xbox `B`).
+- **Actualización `v3.9.0` — Potencias, Drivers y Componentes Reales en los 15 Robots**:
+  - **Nuevo selector y solver de Driver / Puente H (`DRIVER_PRESETS`)**: **`Cytron MDDRC5`** (`R_drv=0.08 Ω`, `5 A/20 A`, `R_th=24 °C/W`), **`L298N BJT`** (`−2.2 V` caída Darlington real, `R_drv=0.35 Ω`), **`2× DRV8871DDA`** (`0.56 Ω`, `3.6 A/ch`), **`TB6612FNG`** (`0.50 Ω`, `1.2 A`) y **`2× TB6612FNG` paralelo** (`0.25 Ω`). La telemetría ahora muestra dinámicamente `T° MDDRC5`, `T° L298N`, `T° DRV8871` o `T° TB6612`.
+  - **Nuevos presets de motor y batería derivados de datasheet/BOM reales**: **`Cytron GM25 12V 580 RPM`** (`0.95 Ω`, `k_e=0.185`, `strip=1.80 N·m`), **`JSumo Core 6V 400 RPM`** (`1.88 Ω`, `k_e=0.128`), **`LiPo 3S 11.8 V`** (`Cytron` oficial), **`LiPo 2S + XL6009 Boost 8.0 V`** (`RoboSumo` de Manuel).
+  - **Modelos 3D mejorados con componentes documentados**: `RoboSumo` reconstruido fiel a sus fotos/DXF reales (**MDF 5.5 mm**, `PIC16F877A`, cristal `4 MHz`, `TB6612`, `XL6009`, `HC-05` vertical, `3× QTR-1RC`, pala con 3 tornillos, **`SLT20 33×20`**); `Cytron` (**`MDDRC5` + bornes + `3S LiPo` + `2× GM25` + base cobre + `Ø32×22 mm` oficial `21.5 g/par`**); `mini-Kaisei` (**`BluePill` + 9 sensores + `DRV8871` + bandera**); `Soldado Raso` (**`3× VL53L0X` + `2× QRE1113` + `ESP32`**); `ZePequeno` (**`2× IR` + `DIP-4` + botón + LED**); `GEAR 2024` (**`L298N` disipador + `2× MG996R` + `ESP32` + buzzer**); `ATANI` (`Nano` + `TB6612` + `N20`); `Dodeca` (`FlySky iBus` + antena + `TB6612`).
+  - **Osciloscopio ampliado (`0–18 A`, `0–14 V`)** para mostrar picos `3S + GM25` (`85.8 W` pico normal, `181.2 W` inversión instantánea sin rampa).
+  - **Transparencia total en UI**: cada robot muestra su lista `hw_summary` y nota de fidelidad (marcando explícitamente con `*` cualquier pieza que el repo original no publica).
+  - **Duelos reales `v3.9.0` de `DELTA APEX GT3` vs 8 Comunidad (MuJoCo 4.2.0, alas abiertas)**: **`16W – 0L – 0D`** (`Cytron` acelera a `551 RPM` en `0.33 s`, pero su `wheel-hop` con `0 ms` rampa y la cuña alta de `25 mm` de `DELTA` lo levantan hasta `−58.9°` en `2.27 s`).
 - **Actualización `v3.8.0` — 15 Robots (`7` propios + `8` proyectos externos de GitHub) + Fix `load_cell_wall`**:
   - Se añadieron **3 modelos con STL CAD real** (`Cytron MDDRC5`, `AT4NI ATANI`, `JLukas Dodecaedro`) y **5 perfiles representativos basados en firmware/docs** (`GEAR 2024`, `RoboSumo SLT20`, `Soldado Raso`, `ZePequeno`, `mini-Kaisei`), con filtros **`Todos (15)` / `Propios (7)` / `Comunidad (8)`**, preset eléctrico **`MG996R 360°`** y atribución/licencia visible en el selector.
   - Se corrigió una junta numérica en `z = 0.000` de `load_cell_wall` en `bench_push` (pared enterrada `-30..+90 mm`) que amplificaba picos de navajas ultra-finas (`0.00–0.45 mm`), dejando fuerzas reales y limpias (`4.95–20.17 N` en los **15 robots**, `m_ui == m_mj <= 498.0 g`).
@@ -24,24 +31,24 @@ Ecosistema completo para diseñar, fabricar, programar y validar robots **Mini-S
   - **V3 4WD Garras Largas (`pcb_v2` + `1× MG90S`, TT 1:48)**: 4 engranajes eje `Z`, garras `12.5 g` (`100.0 mm`, `498.0 g`, `56 g` acero frontal).
 - **PCB V1 (`pcb/`, `86×74 mm`)** y **PCB V2 Compact doble cara (`pcb_v2/`, `94×36 mm`, `-46.8%` área, sin `LM2596` azul, bahía `MP1584EN`/`Mini-360`, 28 SMDs Basic en `Bottom`, DRC `0` errores)**, **moldes de silicón (`cad_llantas_silicon/`)**, **firmware ESP32-C3 (`firmware/`)**, **Banco de Pruebas repetible (`N`, arranque `0–1 s`, alas)**, **Calibración Real de Banco** y exportación **CSV**.
 
-## Proyectos de Comunidad Integrados (`v3.8.0`, `sim_app/import_external_repos.py`)
+## Proyectos de Comunidad Integrados (`v3.9.0`, `sim_app/import_external_repos.py`)
 
-| Robot | Repositorio | Tipo de modelo | Licencia | Motores / Ruedas | Ancho / Peso | vs `DELTA APEX` |
-| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Cytron 500g** | [CytronTechnologies/mddrc5](https://github.com/CytronTechnologies/mddrc5) | **STL Real** (`Sumo500gRCBody` + `Bracket`, `+90° Z`) | Sin licencia explícita | `2× JSumo Core`, `Ø30×15` `20A` | `99.0 mm / 498 g` | `0W–2L` (`1.15 s`) |
-| **ATANI** | [AT4NI/Mini-Sumo](https://github.com/AT4NI/Mini-Sumo) | **STL Real** (`AT2_3_ANT.STL`) | Sin licencia explícita | `2× N20 Metal`, `Ø30×14` `20A` | `97.0 mm / 498 g` | `2W–0L` (`2.5 s`) |
-| **Dodeca** | [jlukas1001/mini-sumo](https://github.com/jlukas1001/mini-sumo) | **STL Real** (`chasis` + `tapas`, tapa sup. ligera) | Sin licencia explícita | `2× JSumo Core`, `Ø35×13.5` `20A` | `99.0 mm / 498 g` | `2W–0L` (`2.0 s`) |
-| **GEAR 2024** | [celiobenj/mini-sumo-robot-2024](https://github.com/celiobenj/mini-sumo-robot-2024) | Perfil FW/Docs (carcasa propia) | Sin licencia explícita | `2× MG996R 360°`, `Ø36×14` O-ring | `96.0 mm / 496 g` | `2W–0L` (`1.7 s`) |
-| **RoboSumo** | [ManuelLopezB/RoboSumo](https://github.com/ManuelLopezB/RoboSumo) | Perfil FW/Docs (carcasa propia) | Sin licencia explícita | `2× JSumo Core`, `SLT20 Ø33×20` | `99.0 mm / 498 g` | `2W–0L` (`1.9 s`) |
-| **Soldado** | [mastromauro/SoldadoRaso](https://github.com/mastromauro/SoldadoRaso) | Perfil FW/Docs (carcasa propia) | Sin licencia explícita | `2× N20 Metal`, `Ø32×15` `20A` | `97.0 mm / 496 g` | `2W–0L` (`1.9 s`) |
-| **ZePequeno** | [MinervaBots/ZePequeno](https://github.com/MinervaBots/ZePequeno) | Perfil FW/Docs (carcasa propia) | Sin licencia explícita | `2× N20 Metal`, `Ø30×16` `20A` | `98.0 mm / 496 g` | `2W–0L` (`1.9 s`) |
-| **mini-Kaisei** | [Raiden-Team/mini-Kaisei-BluePill-legacy](https://github.com/Raiden-Team/mini-Kaisei-BluePill-legacy) | Perfil FW/Docs (carcasa propia) | **MIT** | `2× JSumo Core`, `Ø30×18` `15A` | `99.0 mm / 498 g` | `2W–0L` (`2.0 s`) |
+| Robot | Repositorio | Tipo de modelo | Licencia | Hardware / Potencia (`v3.9.0`) | Ancho / Peso | `Ppk` (`bench`) | vs `DELTA APEX` |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **Cytron 500g** | [CytronTechnologies/mddrc5](https://github.com/CytronTechnologies/mddrc5) | **STL Real** (`+90° Z`) | Sin licencia explícita | `MDDRC5` + `3S 11.8V` + `2× GM25 12V` + `Ø32×22` Al+Sil | `99.0 mm / 498 g` | **`85.8 W`** (`7.64 A`) | `2W–0L` (`2.3–2.5 s`) |
+| **ATANI** | [AT4NI/Mini-Sumo](https://github.com/AT4NI/Mini-Sumo) | **STL Real** (`AT2_3_ANT`) | Sin licencia explícita | `Nano` + `TB6612` + `2S*` + `2× N20*` | `97.0 mm / 498 g` | `17.7 W` (`2.28 A`) | `2W–0L` (`1.9 s`) |
+| **Dodeca** | [jlukas1001/mini-sumo](https://github.com/jlukas1001/mini-sumo) | **STL Real** (`chasis+tapas`) | Sin licencia explícita | `iBus` + `TB6612` + `2S*` + `2× Core*` + `Ø35×13.5` | `99.0 mm / 498 g` | `30.0 W` (`3.96 A`) | `2W–0L` (`2.0 s`) |
+| **GEAR 2024** | [celiobenj/mini-sumo-robot-2024](https://github.com/celiobenj/mini-sumo-robot-2024) | Perfil FW/Docs | Sin licencia explícita | `ESP32` + **`L298N (−2.2V)`** + `2× MG996R 360°` + buzzer | `96.0 mm / 496 g` | `7.4 W` (`0.94 A`) | `2W–0L` (`1.6 s`) |
+| **RoboSumo** | [ManuelLopezB/RoboSumo](https://github.com/ManuelLopezB/RoboSumo) | DXF/Foto Ref. (MDF) | Sin licencia explícita | `PIC16F877A` + `TB6612` + **`2S+XL6009`** + `Core 6V 400` + `SLT20` | `99.0 mm / 498 g` | `25.0 W` (`3.43 A`) | `2W–0L` (`2.0 s`) |
+| **Soldado** | [mastromauro/SoldadoRaso](https://github.com/mastromauro/SoldadoRaso) | Perfil FW/Docs | Sin licencia explícita | `ESP32` + `3× VL53L0X` + `2× QRE1113` + `TB6612*` + `N20*` | `97.0 mm / 496 g` | `16.1 W` (`2.08 A`) | `2W–0L` (`2.2 s`) |
+| **ZePequeno** | [MinervaBots/ZePequeno](https://github.com/MinervaBots/ZePequeno) | Perfil FW/Docs | Sin licencia explícita | `2× IR` + `2× Edge` + `DIP-4` + `TB6612*` + `N20*` | `98.0 mm / 496 g` | `17.6 W` (`2.27 A`) | `2W–0L` (`1.9 s`) |
+| **mini-Kaisei** | [Raiden-Team/mini-Kaisei-BluePill-legacy](https://github.com/Raiden-Team/mini-Kaisei-BluePill-legacy) | Perfil FW/Docs | **MIT** | `BluePill` + **`DRV8871*`** + `9× Dist` + `4× Línea` + bandera | `99.0 mm / 498 g` | `25.1 W` (`3.23 A`) | `2W–0L` (`2.0 s`) |
 
-> **Nota de licencias:** 7 de los 8 repositorios externos no incluyen archivo de licencia (`Sin licencia explícita`). Sus geometrías/referencias se incluyen aquí únicamente para pruebas locales y atribución educativa; confirma términos con cada autor antes de redistribución comercial. Solo `mini-Kaisei-BluePill-legacy` declara licencia **MIT**.
+> **Nota de licencias y fidelidad:** `*` indica componentes no publicados en el repositorio original (estimados y calibrables desde el panel *Calibración Real*). 7 de los 8 repos externos no incluyen archivo de licencia (`Sin licencia explícita`); solo `mini-Kaisei-BluePill-legacy` declara licencia **MIT**.
 
 ## Instalación rápida (Windows 10/11)
 
-1. Ve a **Releases** y descarga **`Mini-Sumo-3D-Lab-Setup-v3.8.0.exe`**.
+1. Ve a **Releases** y descarga **`Mini-Sumo-3D-Lab-Setup-v3.9.0.exe`**.
 2. Ejecútalo (no requiere Python ni Administrador) y pulsa **Instalar**.
 3. Abre **Mini-Sumo 3D Lab** desde tu Escritorio o Menú Inicio.
    - *(Tip para laptops con doble GPU — ej. AMD Radeon + NVIDIA RTX: en **Configuración de Windows → Sistema → Pantalla → Gráficos**, agrega `MiniSumo3DLab.exe` / `msedge.exe` en **Alto rendimiento** para forzar la GPU dedicada.)*

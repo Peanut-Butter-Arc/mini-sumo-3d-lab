@@ -37,7 +37,7 @@
       "group": "body",
       "category": "armor",
       "friction": "0.25 0.004 0.001",
-      "vol_cm3": 3.92,
+      "vol_cm3": 4.48,
       "mass_g": 18.0,
       "tris": 12,
       "file": "assets/soldado_raso_col/soldado_raso_col_02_armor.stl"

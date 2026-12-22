@@ -261,46 +261,61 @@ def build_cytron_mddrc5() -> dict:
     shift = np.array([
         -(body.bounds[0, 0] + body.bounds[1, 0]) * 0.5,
         -(body.bounds[0, 1] + body.bounds[1, 1]) * 0.5,
-        -body.bounds[0, 2] + 1.5,  # +1.5mm lift so Ø30mm rear wheels carry weight cleanly!
+        -body.bounds[0, 2] + 1.5,  # +1.5mm lift so Ø32x22mm official silicone wheels carry full weight!
     ])
     body.apply_translation(shift)
     brk.apply_translation(shift)
 
-    # Separate steel blade lip documented in Cytron README (not supplied as STL)
+    # Separate steel blade lip + copper baseplate rim documented in Cytron README
     blade = make_wedge_mesh(x_back=31.0, x_tip=49.0, half_y=49.4, z_bot=0.0, z_back_top=1.7, z_tip_top=0.45)
-    # Representative electronics block inside center bay (MDDRC5 board + LiPo)
-    pcb = make_box_mesh((30.0, 42.0, 3.0), (1.0, 0.0, 16.0))
-    bat = make_box_mesh((22.0, 34.0, 11.0), (-31.0, 0.0, 20.0))
+    copper_base = make_box_mesh((70.0, 94.0, 1.2), (2.0, 0.0, 1.6))
+    # Official Cytron MDDRC5 board (69.1 x 35.6 mm) + screw terminals + heatsink
+    mddrc5_pcb = make_box_mesh((35.6, 62.0, 2.2), (2.0, 0.0, 16.5))
+    term_blk = make_box_mesh((9.0, 26.0, 9.0), (-9.0, 0.0, 21.8))
+    mdd_ic = make_box_mesh((14.0, 22.0, 5.0), (5.0, 0.0, 19.8))
+    # 3S 11.1V LiPo pack (yellow/black XT60 vibe) mounted on rear deck
+    lipo_3s = make_box_mesh((23.0, 38.0, 14.0), (-32.0, 0.0, 22.0))
+    lipo_lbl = make_box_mesh((18.0, 28.0, 1.2), (-32.0, 0.0, 29.5))
+    # 2x GM25 12V 580RPM brushed motor cans (Ø25mm) inside rear bracket
+    gm_l = make_wheel_cyl(-32.0, 15.0, 10.5, 22.0)
+    gm_r = make_wheel_cyl(-32.0, -15.0, 10.5, 22.0)
+    # Fix motor Z center inside bracket
+    gm_l.apply_translation([0.0, 0.0, 16.0 - 10.5])
+    gm_r.apply_translation([0.0, 0.0, 16.0 - 10.5])
 
     visual_parts = [
         ("cytron_body_stl", body, "#1e293b", 0.22, 0.52),
         ("cytron_bracket_stl", brk, "#f97316", 0.18, 0.45),
-        ("cytron_steel_blade", blade, "#cbd5e1", 0.85, 0.28),
-        ("cytron_pcb_ref", pcb, "#0d9488", 0.25, 0.50),
-        ("cytron_bat_ref", bat, "#3b82f6", 0.12, 0.62),
+        ("cytron_copper_base", copper_base, "#b45309", 0.78, 0.34),
+        ("cytron_steel_blade", blade, "#cbd5e1", 0.86, 0.26),
+        ("cytron_mddrc5_pcb", mddrc5_pcb, "#0f766e", 0.25, 0.45),
+        ("cytron_term_blk", term_blk, "#2563eb", 0.15, 0.50),
+        ("cytron_mdd_heatsink", mdd_ic, "#111827", 0.55, 0.35),
+        ("cytron_lipo_3s", lipo_3s, "#1f2937", 0.15, 0.58),
+        ("cytron_lipo_label", lipo_lbl, "#facc15", 0.15, 0.48),
+        ("cytron_gm25_l", gm_l, "#94a3b8", 0.82, 0.30),
+        ("cytron_gm25_r", gm_r, "#94a3b8", 0.82, 0.30),
     ]
-    # Split Cytron collision hulls cleanly: main wedge front, body mid, rear bracket, steel blade, electronics, ballast
-    # Note: keep main hull lifted at z>=1.5mm so front blade (0.0mm, mu=0.08) + wheels make proper Dohyo contact!
     body_hull_front = make_box_mesh((46.0, 96.0, 26.0), (14.0, 0.0, 15.0))
     body_hull_rear = make_box_mesh((28.0, 50.0, 24.0), (-31.5, 0.0, 19.5))
     col_specs = [
-        {"name": "cytron_body_front", "mesh": body_hull_front, "category": "chassis", "friction": "0.30 0.005 0.001", "mass_g": 120.0},
+        {"name": "cytron_body_front", "mesh": body_hull_front, "category": "chassis", "friction": "0.30 0.005 0.001", "mass_g": 100.0},
         {"name": "cytron_bracket_rear", "mesh": body_hull_rear, "category": "chassis", "friction": "0.30 0.005 0.001", "mass_g": 65.0},
         {"name": "cytron_steel_blade", "mesh": blade, "category": "blade", "friction": "0.08 0.001 0.0001", "mass_g": 45.0},
-        {"name": "cytron_pcb_mddrc5", "mesh": pcb, "category": "pcb", "friction": "0.30 0.004 0.001", "mass_g": 44.0},
-        {"name": "cytron_lipo_2s", "mesh": bat, "category": "battery", "friction": "0.30 0.004 0.001", "mass_g": 70.0},
-        {"name": "cytron_ballast_rear", "mesh": make_box_mesh((20.0, 44.0, 5.0), (-29.0, 0.0, 5.2)), "category": "ballast", "friction": "0.20 0.002 0.0002", "mass_g": 90.0},
+        {"name": "cytron_pcb_mddrc5", "mesh": mddrc5_pcb, "category": "pcb", "friction": "0.30 0.004 0.001", "mass_g": 36.5},
+        {"name": "cytron_lipo_3s", "mesh": lipo_3s, "category": "battery", "friction": "0.30 0.004 0.001", "mass_g": 95.0},
+        {"name": "cytron_ballast_rear", "mesh": make_box_mesh((20.0, 44.0, 5.0), (-29.0, 0.0, 5.2)), "category": "ballast", "friction": "0.20 0.002 0.0002", "mass_g": 95.0},
     ]
     return export_robot_bundle(
         key="cytron_mddrc5",
-        source_desc="REAL STL: CytronTechnologies/mddrc5 (Sumo500gRCBody.stl + Sumo500gRCBracket.stl, +90° Z)",
+        source_desc="REAL STL: CytronTechnologies/mddrc5 (MDDRC5 + 3S LiPo + 2x GM25 12V 580RPM + Al+Sil Ø32x22)",
         license_note="Sin licencia explícita en repo (solo referencia local)",
         visual_parts=visual_parts,
         col_specs=col_specs,
-        target_body_g=434.0,  # + 2*(12+20) = 498.0 g
-        base_wheel_d_mm=30.0,
-        base_wheel_w_mm=15.0,
-        chassis_half_w_mm=26.5,  # outer wheel ±41.5mm inside ±49.5mm wedge!
+        target_body_g=436.5,  # + 2*(10.75+20) = 498.0 g EXACT!
+        base_wheel_d_mm=32.0,
+        base_wheel_w_mm=22.0,
+        chassis_half_w_mm=26.5,  # outer wheel ±48.5mm inside ±49.5mm wedge!
         axles=[[-0.032, 1], [-0.032, -1]],
         tire_color="#00a896",
         bg_hex="#101f26",
@@ -316,15 +331,22 @@ def build_at4ni_atani() -> dict:
         -raw.bounds[0, 2] + 1.2,  # +1.2mm floor clearance so Ø30mm wheels carry traction
     ])
     raw.apply_translation(shift)
-    # Thin steel front scraper edge at z=0.0..1.3mm
     blade = make_wedge_mesh(x_back=31.0, x_tip=47.0, half_y=48.3, z_bot=0.0, z_back_top=1.5, z_tip_top=0.45)
-    # Arduino Nano PCB hint inside rear bay
-    nano = make_box_mesh((18.0, 44.0, 3.0), (-14.0, 0.0, 24.0))
+    # Arduino Nano + mini-USB + red TB6612FNG carrier
+    nano = make_box_mesh((18.0, 44.0, 2.5), (-14.0, 0.0, 24.0))
+    usb_mini = make_box_mesh((8.0, 10.0, 4.0), (-20.0, -21.0, 26.2))
+    tb = make_box_mesh((18.0, 18.0, 2.8), (-2.0, 0.0, 24.2))
+    n20_l = make_box_mesh((24.0, 12.0, 10.0), (-16.0, 18.0, 14.0))
+    n20_r = make_box_mesh((24.0, 12.0, 10.0), (-16.0, -18.0, 14.0))
 
     visual_parts = [
         ("at4ni_atani_stl", raw, "#dc2626", 0.14, 0.52),
         ("at4ni_blade_tip", blade, "#cbd5e1", 0.85, 0.28),
-        ("at4ni_nano_ref", nano, "#0369a1", 0.20, 0.48),
+        ("at4ni_nano_ref", nano, "#0369a1", 0.22, 0.45),
+        ("at4ni_usb_mini", usb_mini, "#cbd5e1", 0.85, 0.25),
+        ("at4ni_tb6612", tb, "#b91c1c", 0.25, 0.44),
+        ("at4ni_n20_l", n20_l, "#d97706", 0.72, 0.35),
+        ("at4ni_n20_r", n20_r, "#d97706", 0.72, 0.35),
     ]
     # Note: keep rear wheel bay open in collision geometry too, and shift nose mass forward!
     col_wedge = make_wedge_mesh(x_back=2.0, x_tip=44.0, half_y=47.5, z_bot=1.4, z_back_top=30.0, z_tip_top=2.0)
@@ -369,8 +391,11 @@ def build_jlukas_dodeca() -> dict:
             Polygon(*[(25 * math.cos(math.pi / 12 + i * math.pi / 6), 25 * math.sin(math.pi / 12 + i * math.pi / 6)) for i in range(12)])
         extrude(amount=3.0)
     top_cap = b123_to_trimesh(bp_cap.part)
-    # Subtle front directional chevron badge so +X forward reads clearly in 3D
+    # Subtle front directional chevron badge + FlySky iBus Rx antenna + TB6612 inside
     chev = make_wedge_mesh(x_back=28.0, x_tip=41.5, half_y=12.0, z_bot=10.0, z_back_top=14.0, z_tip_top=10.5)
+    ibus_rx = make_box_mesh((16.0, 22.0, 6.0), (-8.0, 0.0, 63.0))
+    ant = b123_to_trimesh(Pos(-14.0, 8.0, 72.0) * Cylinder(0.9, 14.0))
+    tb_chip = make_box_mesh((16.0, 16.0, 2.5), (8.0, 0.0, 62.5))
 
     visual_parts = [
         ("jlukas_chasis_stl", ch, "#10b981", 0.20, 0.48),
@@ -378,6 +403,9 @@ def build_jlukas_dodeca() -> dict:
         ("jlukas_tapa_izq_stl", ti, "#334155", 0.28, 0.46),
         ("jlukas_top_cap_lite", top_cap, "#0f172a", 0.35, 0.40),
         ("jlukas_front_mark", chev, "#facc15", 0.25, 0.42),
+        ("jlukas_ibus_rx", ibus_rx, "#1f2937", 0.25, 0.48),
+        ("jlukas_antenna", ant, "#eab308", 0.65, 0.30),
+        ("jlukas_tb6612", tb_chip, "#dc2626", 0.25, 0.45),
     ]
     # Clean watertight dodecagonal prism collision hull (+ low-friction bottom skirt)
     with BuildPart() as bp_low:
@@ -415,7 +443,7 @@ def build_jlukas_dodeca() -> dict:
 # GROUP B: 5 FIRMWARE / DOCS-ONLY REPRESENTATIVE BUILD123D SHELLS
 # ─────────────────────────────────────────────────────────────────────────
 def build_celiobenj_gear24() -> dict:
-    # Compact blue-titanium fighter w/ 2x MG996R 360° continuous servos + ESP32 DevKit + buzzer
+    # Compact blue-titanium fighter w/ 2x MG996R 360° continuous servos + L298N red module w/ heatsink + ESP32 + buzzer
     body = make_profile_wedge([(-42, 2.0), (36, 2.0), (48, 2.0), (48, 4.0), (22, 34.0), (-42, 38.0)], half_y=33.0)
     cheek_l = make_wedge_mesh(12.0, 47.0, 7.0, 2.0, 14.0, 2.8)
     cheek_l.apply_translation([0.0, 40.0, 0.0])
@@ -424,9 +452,12 @@ def build_celiobenj_gear24() -> dict:
     blade = make_wedge_mesh(34.0, 50.0, 47.0, 0.0, 2.5, 0.45)
     servo_l = make_box_mesh((40.0, 20.0, 32.0), (-14.0, 20.5, 19.0))
     servo_r = make_box_mesh((40.0, 20.0, 32.0), (-14.0, -20.5, 19.0))
-    esp = make_box_mesh((28.0, 52.0, 4.0), (-10.0, 0.0, 40.0))
+    l298_pcb = make_box_mesh((22.0, 24.0, 2.4), (-26.0, -14.0, 39.2))
+    l298_hs = make_box_mesh((10.0, 16.0, 11.0), (-26.0, -14.0, 45.8))
+    esp = make_box_mesh((28.0, 52.0, 3.5), (2.0, 0.0, 39.5))
+    esp_can = make_box_mesh((14.0, 16.0, 2.8), (11.0, 0.0, 42.4))
     buzzer = b123_to_trimesh(Pos(-28.0, 18.0, 42.5) * Cylinder(6.0, 8.0))
-    stripe = make_box_mesh((26.0, 42.0, 1.8), (12.0, 0.0, 35.8))
+    stripe = make_box_mesh((20.0, 42.0, 1.8), (22.0, 0.0, 34.8))
     visual_parts = [
         ("celio_body", body, "#1e293b", 0.25, 0.46),
         ("celio_cheek_l", cheek_l, "#2563eb", 0.25, 0.42),
@@ -434,7 +465,10 @@ def build_celiobenj_gear24() -> dict:
         ("celio_blade", blade, "#e2e8f0", 0.85, 0.25),
         ("celio_mg996r_l", servo_l, "#111827", 0.15, 0.58),
         ("celio_mg996r_r", servo_r, "#111827", 0.15, 0.58),
-        ("celio_esp32", esp, "#2563eb", 0.30, 0.45),
+        ("celio_l298n_pcb", l298_pcb, "#dc2626", 0.25, 0.45),
+        ("celio_l298n_hs", l298_hs, "#94a3b8", 0.88, 0.26),
+        ("celio_esp32", esp, "#1d4ed8", 0.30, 0.45),
+        ("celio_esp_rf", esp_can, "#cbd5e1", 0.88, 0.24),
         ("celio_buzzer", buzzer, "#facc15", 0.55, 0.35),
         ("celio_accent", stripe, "#38bdf8", 0.20, 0.38),
     ]
@@ -462,30 +496,58 @@ def build_celiobenj_gear24() -> dict:
 
 
 def build_manuel_robosumo() -> dict:
-    # Low-slung cobalt wedge w/ PIC16F877A + TB6612FNG + HC-05 BT + QTR-1RC + SLT20 33×20mm wheels!
+    # FAITHFUL to real photos (pic_0.jpg, pic_1.jpg) & README BOM:
+    # 5.5mm laser-cut finger-jointed MDF wedge, black steel blade + 3 screws, PIC16F877A PDIP + 4MHz crystal,
+    # red Pololu TB6612FNG, XL6009 boost (8V), standing vertical HC-05 BT (rear-left!), 3x QTR-1RC, SLT20 33x20mm!
     body = make_profile_wedge([(-40, 1.8), (36, 1.8), (47, 1.8), (47, 3.2), (16, 26.0), (-40, 28.0)], half_y=28.8)
+    wall_l = make_box_mesh((56.0, 5.5, 26.0), (-12.0, 26.5, 16.0))
+    wall_r = make_box_mesh((56.0, 5.5, 26.0), (-12.0, -26.5, 16.0))
     cheek_l = make_wedge_mesh(12.0, 47.0, 10.0, 2.0, 12.0, 2.8)
     cheek_l.apply_translation([0.0, 38.8, 0.0])
     cheek_r = make_wedge_mesh(12.0, 47.0, 10.0, 2.0, 12.0, 2.8)
     cheek_r.apply_translation([0.0, -38.8, 0.0])
     skirt_f = make_box_mesh((22.0, 96.0, 2.5), (36.0, 0.0, 3.0))
     blade = make_wedge_mesh(34.0, 49.0, 49.0, 0.0, 2.0, 0.45)
-    tb = make_box_mesh((20.0, 20.0, 3.5), (-6.0, 12.0, 29.8))
-    hc05 = make_box_mesh((26.0, 15.0, 3.5), (-22.0, -14.0, 29.8))
-    pic_ic = make_box_mesh((38.0, 13.0, 4.0), (-14.0, 2.0, 29.6))
+    # 3 mounting screw heads on front steel blade
+    scr_l = b123_to_trimesh(Pos(41.0, 32.0, 2.2) * Cylinder(2.2, 1.8))
+    scr_c = b123_to_trimesh(Pos(41.0, 0.0, 2.2) * Cylinder(2.2, 1.8))
+    scr_r = b123_to_trimesh(Pos(41.0, -32.0, 2.2) * Cylinder(2.2, 1.8))
+    # Red painted MDF ramp trim + main green PCB + PIC16F877A + crystal + TB6612 + XL6009 + standing HC-05 + 3x QTR-1RC
+    ramp_art = make_wedge_mesh(18.0, 38.0, 22.0, 9.5, 25.0, 9.8)
+    main_pcb = make_box_mesh((46.0, 46.0, 2.0), (-12.0, 0.0, 28.8))
+    pic_ic = make_box_mesh((38.0, 13.0, 4.0), (-12.0, 4.0, 31.6))
+    xtal = make_box_mesh((10.0, 4.5, 3.5), (-6.0, -6.0, 31.4))
+    tb = make_box_mesh((16.0, 18.0, 3.0), (2.0, 14.0, 31.2))
+    xl6009 = make_box_mesh((22.0, 14.0, 6.0), (-16.0, -14.0, 32.8))
+    # Standing vertical HC-05 Bluetooth module (exact placement from pic_0.jpg!)
+    hc05 = make_box_mesh((3.2, 15.0, 28.0), (-34.0, 19.0, 42.0))
+    hc_ant = make_box_mesh((3.4, 13.0, 6.0), (-34.0, 19.0, 52.5))
+    # 3x QTR-1RC edge sensors (2 front corners + 1 rear center!)
     qtr_l = make_box_mesh((7.0, 10.0, 4.0), (42.0, 36.0, 4.0))
     qtr_r = make_box_mesh((7.0, 10.0, 4.0), (42.0, -36.0, 4.0))
+    qtr_b = make_box_mesh((7.0, 10.0, 4.0), (-39.0, 0.0, 6.0))
     visual_parts = [
-        ("manuel_body", body, "#0284c7", 0.25, 0.44),
-        ("manuel_cheek_l", cheek_l, "#0f172a", 0.28, 0.45),
-        ("manuel_cheek_r", cheek_r, "#0f172a", 0.28, 0.45),
-        ("manuel_skirt", skirt_f, "#0f172a", 0.30, 0.48),
-        ("manuel_blade", blade, "#e2e8f0", 0.88, 0.24),
+        ("manuel_body_mdf", body, "#b08968", 0.06, 0.82),
+        ("manuel_wall_l", wall_l, "#3e2723", 0.05, 0.86),
+        ("manuel_wall_r", wall_r, "#3e2723", 0.05, 0.86),
+        ("manuel_cheek_l", cheek_l, "#9c6644", 0.06, 0.82),
+        ("manuel_cheek_r", cheek_r, "#9c6644", 0.06, 0.82),
+        ("manuel_skirt_black", skirt_f, "#111827", 0.45, 0.42),
+        ("manuel_blade", blade, "#cbd5e1", 0.88, 0.24),
+        ("manuel_scr_l", scr_l, "#94a3b8", 0.90, 0.22),
+        ("manuel_scr_c", scr_c, "#94a3b8", 0.90, 0.22),
+        ("manuel_scr_r", scr_r, "#94a3b8", 0.90, 0.22),
+        ("manuel_ramp_red", ramp_art, "#b91c1c", 0.08, 0.72),
+        ("manuel_main_pcb", main_pcb, "#15803d", 0.20, 0.48),
+        ("manuel_pic16f877a", pic_ic, "#111827", 0.15, 0.62),
+        ("manuel_xtal_4mhz", xtal, "#e2e8f0", 0.92, 0.20),
         ("manuel_tb6612", tb, "#dc2626", 0.25, 0.45),
-        ("manuel_hc05", hc05, "#22c55e", 0.22, 0.45),
-        ("manuel_pic", pic_ic, "#111827", 0.15, 0.62),
-        ("manuel_qtr_l", qtr_l, "#38bdf8", 0.20, 0.42),
-        ("manuel_qtr_r", qtr_r, "#38bdf8", 0.20, 0.42),
+        ("manuel_xl6009", xl6009, "#0284c7", 0.25, 0.46),
+        ("manuel_hc05", hc05, "#1d4ed8", 0.22, 0.44),
+        ("manuel_hc05_ant", hc_ant, "#eab308", 0.75, 0.30),
+        ("manuel_qtr_l", qtr_l, "#0f172a", 0.20, 0.50),
+        ("manuel_qtr_r", qtr_r, "#0f172a", 0.20, 0.50),
+        ("manuel_qtr_b", qtr_b, "#0f172a", 0.20, 0.50),
     ]
     col_specs = [
         {"name": "manuel_chassis", "mesh": body, "category": "chassis", "friction": "0.28 0.004 0.001", "mass_g": 155.0},
@@ -511,20 +573,23 @@ def build_manuel_robosumo() -> dict:
 
 
 def build_soldado_raso() -> dict:
-    # Olive tactical autonomous 500g Mini-Sumo w/ 3× VL53L0X ToF visor + 2× QRE1113 + ESP32
+    # Olive tactical autonomous 500g Mini-Sumo w/ 3× VL53L0X ToF (0x30/31/32 purple breakouts) + 2× QRE1113 + ESP32
     body = make_profile_wedge([(-41, 1.8), (35, 1.8), (47, 1.8), (47, 3.8), (18, 29.0), (-26, 33.0), (-41, 29.0)], half_y=32.5)
     cheek_l = make_wedge_mesh(12.0, 47.0, 7.5, 2.0, 14.0, 2.8)
     cheek_l.apply_translation([0.0, 40.0, 0.0])
     cheek_r = make_wedge_mesh(12.0, 47.0, 7.5, 2.0, 14.0, 2.8)
     cheek_r.apply_translation([0.0, -40.0, 0.0])
     blade = make_wedge_mesh(34.0, 49.0, 48.0, 0.0, 2.2, 0.45)
-    visor = make_box_mesh((10.0, 56.0, 7.0), (26.0, 0.0, 24.0))
-    tof_c = make_box_mesh((4.0, 11.0, 5.0), (31.0, 0.0, 24.0))
-    tof_l = make_box_mesh((4.0, 11.0, 5.0), (29.5, 19.0, 24.0))
-    tof_r = make_box_mesh((4.0, 11.0, 5.0), (29.5, -19.0, 24.0))
-    tof_l.apply_transform(trimesh.transformations.rotation_matrix(math.radians(24), [0, 0, 1], point=[29.5, 19.0, 24.0]))
-    tof_r.apply_transform(trimesh.transformations.rotation_matrix(math.radians(-24), [0, 0, 1], point=[29.5, -19.0, 24.0]))
-    hat = make_box_mesh((30.0, 38.0, 6.0), (-14.0, 0.0, 35.5))
+    visor = make_box_mesh((10.0, 56.0, 8.0), (26.0, 0.0, 24.5))
+    tof_c = make_box_mesh((3.5, 13.0, 7.0), (31.2, 0.0, 24.5))
+    tof_l = make_box_mesh((3.5, 13.0, 7.0), (29.5, 19.0, 24.5))
+    tof_r = make_box_mesh((3.5, 13.0, 7.0), (29.5, -19.0, 24.5))
+    tof_l.apply_transform(trimesh.transformations.rotation_matrix(math.radians(24), [0, 0, 1], point=[29.5, 19.0, 24.5]))
+    tof_r.apply_transform(trimesh.transformations.rotation_matrix(math.radians(-24), [0, 0, 1], point=[29.5, -19.0, 24.5]))
+    qre_l = make_box_mesh((7.0, 9.0, 3.0), (41.0, 28.0, 3.8))
+    qre_r = make_box_mesh((7.0, 9.0, 3.0), (41.0, -28.0, 3.8))
+    hat = make_box_mesh((28.0, 44.0, 3.5), (-14.0, 0.0, 34.8))
+    esp_rf = make_box_mesh((14.0, 16.0, 2.5), (-8.0, 0.0, 37.6))
     led = make_box_mesh((4.0, 12.0, 2.5), (-32.0, 0.0, 33.0))
     visual_parts = [
         ("soldado_hull", body, "#4d7c0f", 0.14, 0.58),
@@ -532,10 +597,13 @@ def build_soldado_raso() -> dict:
         ("soldado_cheek_r", cheek_r, "#292524", 0.22, 0.52),
         ("soldado_blade", blade, "#cbd5e1", 0.85, 0.28),
         ("soldado_visor", visor, "#1c1917", 0.22, 0.42),
-        ("soldado_tof_c", tof_c, "#f97316", 0.10, 0.22),
-        ("soldado_tof_l", tof_l, "#f97316", 0.10, 0.22),
-        ("soldado_tof_r", tof_r, "#f97316", 0.10, 0.22),
-        ("soldado_top_deck", hat, "#292524", 0.25, 0.48),
+        ("soldado_tof_c", tof_c, "#9333ea", 0.20, 0.35),
+        ("soldado_tof_l", tof_l, "#9333ea", 0.20, 0.35),
+        ("soldado_tof_r", tof_r, "#9333ea", 0.20, 0.35),
+        ("soldado_qre_l", qre_l, "#020617", 0.18, 0.42),
+        ("soldado_qre_r", qre_r, "#020617", 0.18, 0.42),
+        ("soldado_esp32", hat, "#1e293b", 0.25, 0.48),
+        ("soldado_esp_rf", esp_rf, "#cbd5e1", 0.85, 0.24),
         ("soldado_led", led, "#facc15", 0.10, 0.25),
     ]
     col_specs = [
@@ -562,7 +630,7 @@ def build_soldado_raso() -> dict:
 
 
 def build_ze_pequeno() -> dict:
-    # MinervaBots gold/obsidian low-angle wedge (Winter XIII)
+    # MinervaBots gold/obsidian low-angle wedge (Winter XIII): 2x IR + 2x Edge + DIP-4 switch + Start button + LED
     body = make_profile_wedge([(-41, 1.8), (36, 1.8), (48, 1.8), (48, 3.0), (10, 22.0), (-41, 25.0)], half_y=32.2)
     cheek_l = make_wedge_mesh(-6.0, 46.0, 8.0, 2.0, 17.0, 2.8)
     cheek_l.apply_translation([0.0, 40.0, 0.0])
@@ -570,13 +638,21 @@ def build_ze_pequeno() -> dict:
     cheek_r.apply_translation([0.0, -40.0, 0.0])
     blade = make_wedge_mesh(34.0, 49.5, 48.8, 0.0, 2.0, 0.40)
     bar = make_box_mesh((8.0, 52.0, 5.0), (12.0, 0.0, 23.5))
-    stripe = make_box_mesh((46.0, 20.0, 1.6), (-14.0, 0.0, 25.5))
+    ir_l = make_box_mesh((4.0, 10.0, 4.0), (16.5, 16.0, 23.5))
+    ir_r = make_box_mesh((4.0, 10.0, 4.0), (16.5, -16.0, 23.5))
+    dip4 = make_box_mesh((11.0, 14.0, 4.0), (-26.0, 16.0, 26.8))
+    btn_on = b123_to_trimesh(Pos(-26.0, -16.0, 27.0) * Cylinder(3.5, 4.5))
+    stripe = make_box_mesh((46.0, 16.0, 1.6), (-14.0, 0.0, 25.5))
     visual_parts = [
         ("ze_body", body, "#111827", 0.28, 0.44),
         ("ze_cheek_l", cheek_l, "#eab308", 0.30, 0.38),
         ("ze_cheek_r", cheek_r, "#eab308", 0.30, 0.38),
         ("ze_blade", blade, "#e2e8f0", 0.88, 0.22),
         ("ze_sensor_bar", bar, "#f59e0b", 0.20, 0.35),
+        ("ze_ir_l", ir_l, "#ef4444", 0.10, 0.20),
+        ("ze_ir_r", ir_r, "#ef4444", 0.10, 0.20),
+        ("ze_dip4", dip4, "#2563eb", 0.20, 0.42),
+        ("ze_btn_on", btn_on, "#ef4444", 0.20, 0.38),
         ("ze_gold_stripe", stripe, "#facc15", 0.45, 0.32),
     ]
     col_specs = [
@@ -604,30 +680,41 @@ def build_ze_pequeno() -> dict:
 
 
 def build_mini_kaisei() -> dict:
-    # Raiden-Team mini-Kaisei (MIT, Robochallenge Brasil 2024 & RSM 2025): STM32 BluePill + low crimson wedge + folded flag fin
+    # Raiden-Team mini-Kaisei (MIT, Robochallenge BR 2024 / RSM 2025):
+    # STM32F103C8T6 BluePill, 9x distance sensors (8 watch arc + 1 attack), 4x corner line sensors, servo flag arm
     body = make_profile_wedge([(-41, 1.8), (37, 1.8), (48, 1.8), (48, 2.8), (8, 19.5), (-41, 22.5)], half_y=30.8)
     cheek_l = make_wedge_mesh(8.0, 48.0, 9.2, 2.0, 12.0, 2.6)
     cheek_l.apply_translation([0.0, 40.0, 0.0])
     cheek_r = make_wedge_mesh(8.0, 48.0, 9.2, 2.0, 12.0, 2.6)
     cheek_r.apply_translation([0.0, -40.0, 0.0])
     blade = make_wedge_mesh(34.0, 50.0, 49.4, 0.0, 1.8, 0.35)
-    bluepill = make_box_mesh((23.0, 52.0, 3.0), (-14.0, 0.0, 23.6))
+    bluepill = make_box_mesh((23.0, 53.0, 2.6), (-14.0, 0.0, 23.6))
+    bp_usb = make_box_mesh((6.0, 8.0, 3.0), (-24.0, 0.0, 25.8))
+    drv_l = make_box_mesh((10.0, 10.0, 2.0), (-14.0, 20.0, 23.4))
+    drv_r = make_box_mesh((10.0, 10.0, 2.0), (-14.0, -20.0, 23.4))
     flag_arm = make_box_mesh((46.0, 3.0, 16.0), (-2.0, -28.0, 30.0))
     flag_tip = make_box_mesh((10.0, 4.0, 16.0), (22.0, -28.0, 30.0))
     fin_l = make_wedge_mesh(-38.0, 12.0, 2.0, 22.0, 31.0, 22.5)
     fin_l.apply_translation([0.0, 26.0, 0.0])
-    visor = make_box_mesh((6.0, 48.0, 4.0), (14.0, 0.0, 20.5))
+    visor = make_box_mesh((8.0, 52.0, 5.0), (14.0, 0.0, 20.8))
     visual_parts = [
         ("kaisei_body", body, "#b91c1c", 0.28, 0.40),
         ("kaisei_cheek_l", cheek_l, "#111827", 0.30, 0.44),
         ("kaisei_cheek_r", cheek_r, "#111827", 0.30, 0.44),
         ("kaisei_blade", blade, "#e2e8f0", 0.90, 0.20),
         ("kaisei_bluepill", bluepill, "#2563eb", 0.25, 0.38),
+        ("kaisei_bp_usb", bp_usb, "#cbd5e1", 0.88, 0.22),
+        ("kaisei_drv_l", drv_l, "#0f172a", 0.28, 0.42),
+        ("kaisei_drv_r", drv_r, "#0f172a", 0.28, 0.42),
         ("kaisei_flag_arm", flag_arm, "#0f172a", 0.32, 0.44),
         ("kaisei_flag_tip", flag_tip, "#ef4444", 0.22, 0.36),
         ("kaisei_fin_l", fin_l, "#111827", 0.28, 0.44),
         ("kaisei_visor", visor, "#020617", 0.15, 0.30),
     ]
+    # Add 9 cyan LED/optical pips across front arc visor (8 watch + 1 center attack!)
+    for idx, yy in enumerate(np.linspace(-23.0, 23.0, 9)):
+        pip = make_box_mesh((2.6, 2.8, 2.6), (18.4, float(yy), 21.0 + (1.2 if idx == 4 else 0.0)))
+        visual_parts.append((f"kaisei_sens_{idx}", pip, "#facc15" if idx == 4 else "#38bdf8", 0.12, 0.20))
     col_specs = [
         {"name": "kaisei_chassis", "mesh": body, "category": "chassis", "friction": "0.22 0.004 0.0006", "mass_g": 150.0},
         {"name": "kaisei_blade", "mesh": blade, "category": "blade", "friction": "0.08 0.001 0.0001", "mass_g": 42.0},

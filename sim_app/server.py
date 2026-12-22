@@ -139,17 +139,30 @@ TIRE_COMPOUNDS = {
 }
 
 MOTOR_PRESETS = {
-    "tt_1_48":    {"label": "TT Amarillo 1:48",    "r_a": 4.6, "l_a": 1.5e-3, "v_brush": 0.6, "k_e": 0.258, "eta": 0.38, "strip_nm": 0.160},
-    "tt_1_120":   {"label": "TT Amarillo 1:120",   "r_a": 4.6, "l_a": 1.5e-3, "v_brush": 0.6, "k_e": 0.560, "eta": 0.36, "strip_nm": 0.314},
-    "n20_metal":  {"label": "N20 Metal 300 RPM",   "r_a": 3.2, "l_a": 0.9e-3, "v_brush": 0.5, "k_e": 0.215, "eta": 0.62, "strip_nm": 0.637},
-    "jsumo_core": {"label": "JSumo Core (Mark8.4)","r_a": 2.6, "l_a": 0.8e-3, "v_brush": 0.5, "k_e": 0.118, "eta": 0.66, "strip_nm": 0.450},
-    "mg996r_360": {"label": "MG996R 360° Servo",   "r_a": 2.8, "l_a": 2.0e-3, "v_brush": 0.5, "k_e": 0.850, "eta": 0.55, "strip_nm": 1.150},
+    "tt_1_48":        {"label": "TT Amarillo 1:48 (6V)",     "r_a": 4.60, "l_a": 1.5e-3, "v_brush": 0.60, "k_e": 0.258, "eta": 0.38, "strip_nm": 0.160},
+    "tt_1_120":       {"label": "TT Amarillo 1:120 (6V)",    "r_a": 4.60, "l_a": 1.5e-3, "v_brush": 0.60, "k_e": 0.560, "eta": 0.36, "strip_nm": 0.314},
+    "n20_metal":      {"label": "N20 Metal 300 RPM (6V)",    "r_a": 3.20, "l_a": 0.9e-3, "v_brush": 0.50, "k_e": 0.215, "eta": 0.62, "strip_nm": 0.637},
+    "jsumo_core":     {"label": "JSumo Core (Mark 8.4 / 2S)", "r_a": 2.60, "l_a": 0.8e-3, "v_brush": 0.50, "k_e": 0.118, "eta": 0.66, "strip_nm": 0.450},
+    "jsumo_core_6v4": {"label": "JSumo Core 6V 400 RPM",     "r_a": 1.88, "l_a": 0.7e-3, "v_brush": 0.45, "k_e": 0.128, "eta": 0.72, "strip_nm": 0.420},
+    "gm25_12v_580":   {"label": "Cytron GM25 12V 580 RPM",   "r_a": 0.95, "l_a": 0.6e-3, "v_brush": 0.50, "k_e": 0.185, "eta": 0.72, "strip_nm": 1.800},
+    "mg996r_360":     {"label": "MG996R 360° Servo",         "r_a": 2.80, "l_a": 2.0e-3, "v_brush": 0.50, "k_e": 0.850, "eta": 0.55, "strip_nm": 1.150},
+}
+
+DRIVER_PRESETS = {
+    "tb6612_single":   {"label": "TB6612FNG (1 ch/motor)",    "short": "TB6612",  "r_drv": 0.50, "v_drop": 0.0, "i_cont": 1.2, "i_peak": 3.2,  "t_shut": 155.0, "r_th": 65.0, "r_prot": 0.0635, "i_bus_max": 8.0},
+    "tb6612_parallel": {"label": "2× TB6612FNG (paralelo)",   "short": "TB6612×2","r_drv": 0.25, "v_drop": 0.0, "i_cont": 2.4, "i_peak": 6.4,  "t_shut": 155.0, "r_th": 65.0, "r_prot": 0.0635, "i_bus_max": 8.0},
+    "mddrc5":          {"label": "Cytron MDDRC5 (5A/20A)",    "short": "MDDRC5",  "r_drv": 0.08, "v_drop": 0.0, "i_cont": 5.0, "i_peak": 20.0, "t_shut": 160.0, "r_th": 24.0, "r_prot": 0.0200, "i_bus_max": 20.0},
+    "l298n":           {"label": "L298N BJT (−2.2 V caída)",  "short": "L298N",   "r_drv": 0.35, "v_drop": 2.2, "i_cont": 2.0, "i_peak": 3.0,  "t_shut": 145.0, "r_th": 35.0, "r_prot": 0.0200, "i_bus_max": 6.0},
+    "drv8871_dual":    {"label": "2× DRV8871DDA (3.6A/ch)",   "short": "DRV8871", "r_drv": 0.56, "v_drop": 0.0, "i_cont": 3.6, "i_peak": 3.6,  "t_shut": 175.0, "r_th": 38.0, "r_prot": 0.0200, "i_bus_max": 10.0},
 }
 
 BATTERY_PRESETS = {
-    "lipo_80":   {"label": "LiPo 2S 30C (8.0V)",    "v_oc": 8.0, "r_bat": 0.045},
-    "lipo_66":   {"label": "LiPo 2S Baja (6.6V)",   "v_oc": 6.6, "r_bat": 0.080},
-    "18650_bad": {"label": "18650 Baratas (0.35Ω)", "v_oc": 7.2, "r_bat": 0.350},
+    "lipo_80":        {"label": "LiPo 2S 30C (8.0V)",          "v_oc": 8.0,  "r_bat": 0.045},
+    "lipo_2s_xl6009": {"label": "LiPo 2S + XL6009 Boost (8V)", "v_oc": 8.0,  "r_bat": 0.140},
+    "lipo_3s_111":    {"label": "LiPo 3S 11.1V (11.8V carg.)", "v_oc": 11.8, "r_bat": 0.055},
+    "lipo_3s_124":    {"label": "LiPo 3S Full (12.4V)",        "v_oc": 12.4, "r_bat": 0.050},
+    "lipo_66":        {"label": "LiPo 2S Baja (6.6V)",         "v_oc": 6.6,  "r_bat": 0.080},
+    "18650_bad":      {"label": "18650 Baratas (0.35Ω)",       "v_oc": 7.2,  "r_bat": 0.350},
 }
 
 ROBOT_SPECS = {
@@ -346,26 +359,31 @@ ROBOT_SPECS = {
         "asset_kind": "STL Real",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/CytronTechnologies/mddrc5",
-        "source": "STL Real · Cytron",
-        "desc": "STL oficial Sumo500gRCBody + Bracket (+90° Z), pala acero ref. y driver RC 5 A 2ch. Sin licencia explícita (ref. local).",
+        "source": "STL Real · 3S 11.8V",
+        "desc": "STL oficial Sumo500gRCBody+Bracket (+90° Z). Build oficial Cytron: MDDRC5 (5A/20A), 3S LiPo, 2× GM25 12V 580 RPM y ruedas Al+Sil Ø32×22 mm.",
+        "hw_summary": "RC Rx · MDDRC5 (5A/20A) · 3S LiPo 11.8V · 2× GM25 12V 580RPM · Al+Sil Ø32×22 (21.5 g/par)",
+        "fidelity_note": "STLs y specs oficiales del tutorial Cytron (R_a/k_e del motor derivados de datasheet SPG20HP-34K).",
         "glb": "./assets/cytron_mddrc5_body.glb",
         "thumb": "./assets/thumb_cytron_mddrc5.png",
         "num_motors": 2,
         "parallel_tb_ch": False,
         "base_chassis_w_mm": 99.0,
         "chassis_half_w_mm": 26.5,
-        "base_wheel_d_mm": 30.0,
-        "base_wheel_w_mm": 15.0,
+        "base_wheel_d_mm": 32.0,
+        "base_wheel_w_mm": 22.0,
         "base_blade_gap_mm": 0.00,
-        "base_wheel_g": 12.0,
+        "base_wheel_g": 10.75,
         "default_ballast_g": 20.0,
-        "body_g": 434.0,
+        "body_g": 436.5,
         "wings_g": 0.0,
-        "default_motor": "jsumo_core",
+        "default_motor": "gm25_12v_580",
+        "default_driver": "mddrc5",
+        "default_battery": "lipo_3s_111",
+        "default_ramp_ms": 0.0,
         "default_compound": "silicone_20a",
         "axles": [[-0.032, +1], [-0.032, -1]],
         "accent": "#f97316",
-        "stats": {"traccion": 88, "empuje": 89, "velocidad": 88, "estabilidad": 86, "eficiencia": 78},
+        "stats": {"traccion": 94, "empuje": 98, "velocidad": 97, "estabilidad": 88, "eficiencia": 92},
     },
     "at4ni_atani": {
         "label": "AT4NI · ATANI PLA",
@@ -374,8 +392,10 @@ ROBOT_SPECS = {
         "asset_kind": "STL Real",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/AT4NI/Mini-Sumo",
-        "source": "STL Real · AT4NI",
-        "desc": "STL oficial AT2_3_ANT.STL (Arduino Nano RC, PLA + pala ref., 97 mm). Sin licencia explícita (ref. local).",
+        "source": "STL Real · Nano RC",
+        "desc": "STL oficial AT2_3_ANT.STL (PLA + pala acero ref.). ATANI_RC.ino: Arduino Nano + puente H TB6612 (PWM 255/235, giro 150/255).",
+        "hw_summary": "Arduino Nano · TB6612FNG (AI1/2/PWA) · 2S LiPo* · 2× N20 Metal* · Ø30×14* (*no en repo)",
+        "fidelity_note": "STL y lógica PWM verificados; el repo no publica modelo exacto de motor, batería ni llanta (KETSINI usa DRV8871 para otros bots).",
         "glb": "./assets/at4ni_atani_body.glb",
         "thumb": "./assets/thumb_at4ni_atani.png",
         "num_motors": 2,
@@ -390,6 +410,9 @@ ROBOT_SPECS = {
         "body_g": 434.0,
         "wings_g": 0.0,
         "default_motor": "n20_metal",
+        "default_driver": "tb6612_single",
+        "default_battery": "lipo_80",
+        "default_ramp_ms": 0.0,
         "default_compound": "silicone_20a",
         "axles": [[-0.017, +1], [-0.017, -1]],
         "accent": "#ef4444",
@@ -402,8 +425,10 @@ ROBOT_SPECS = {
         "asset_kind": "STL Real",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/jlukas1001/mini-sumo",
-        "source": "STL Real · JLukas",
-        "desc": "STLs chasis + tapas dodecaedro (campeón Robotic People Fest), tapa sup. ligera y ruedas Ø35 mm. Sin licencia explícita.",
+        "source": "STL Real · iBus RC",
+        "desc": "STLs reales chasis + tapas dodecaedro (campeón Robotic People Fest). receptorRc.cpp: FlySky iBus + TB6612FNG (STBY=6) + rin_350 Ø35 mm.",
+        "hw_summary": "Arduino + FlySky iBus · TB6612FNG (STBY=6) · 2S LiPo* · 2× JSumo Core* · Ø35×13.5 (rin_350.stl)",
+        "fidelity_note": "STLs, rin Ø35 mm y driver TB6612 verificados en repo; motor y batería no especificados (estimado calibrable).",
         "glb": "./assets/jlukas_dodeca_body.glb",
         "thumb": "./assets/thumb_jlukas_dodeca.png",
         "num_motors": 2,
@@ -418,6 +443,9 @@ ROBOT_SPECS = {
         "body_g": 434.0,
         "wings_g": 0.0,
         "default_motor": "jsumo_core",
+        "default_driver": "tb6612_single",
+        "default_battery": "lipo_80",
+        "default_ramp_ms": 0.0,
         "default_compound": "silicone_20a",
         "axles": [[-0.003, +1], [-0.003, -1]],
         "accent": "#10b981",
@@ -430,8 +458,10 @@ ROBOT_SPECS = {
         "asset_kind": "Perfil FW/Docs",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/celiobenj/mini-sumo-robot-2024",
-        "source": "Perfil FW · UEA",
-        "desc": "Perfil FW/Docs (2º GEAR 2024): ESP32 + Bluepad32 + 2× MG996R 360° alto torque (~10.8 kg·cm, lento) + L298N. Carcasa propia.",
+        "source": "FW · L298N/MG996R",
+        "desc": "2º GEAR 2024 (UEA). README: ESP32 DevKit + Bluepad32 + 2× MG996R 360° + L298N (−2.2 V caída BJT real!) + buzzer piezo + 2S/3S LiPo.",
+        "hw_summary": "ESP32 DevKit (Bluepad32) · L298N (−2.2V BJT) · 2S LiPo · 2× MG996R 360° · Buzzer piezo",
+        "fidelity_note": "Hardware y caída real BJT L298N modelados según README/código; carcasa propia representativa (sin STL en repo).",
         "glb": "./assets/celiobenj_gear24_body.glb",
         "thumb": "./assets/thumb_celiobenj_gear24.png",
         "num_motors": 2,
@@ -445,20 +475,25 @@ ROBOT_SPECS = {
         "body_g": 426.0,
         "wings_g": 0.0,
         "default_motor": "mg996r_360",
+        "default_driver": "l298n",
+        "default_battery": "lipo_80",
+        "default_ramp_ms": 0.0,
         "default_compound": "rubber_oring",
         "axles": [[-0.015, +1], [-0.015, -1]],
         "accent": "#3b82f6",
-        "stats": {"traccion": 78, "empuje": 94, "velocidad": 36, "estabilidad": 88, "eficiencia": 74},
+        "stats": {"traccion": 74, "empuje": 80, "velocidad": 28, "estabilidad": 88, "eficiencia": 46},
     },
     "manuel_robosumo": {
-        "label": "RoboSumo · SLT20",
+        "label": "RoboSumo · MDF+SLT20",
         "short": "RoboSumo",
         "category": "comunidad",
-        "asset_kind": "Perfil FW/Docs",
+        "asset_kind": "DXF/Foto Ref.",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/ManuelLopezB/RoboSumo",
-        "source": "Perfil FW · JSumo",
-        "desc": "Perfil FW/Docs: PIC16F877A + TB6612FNG + HC-05 + QTR-1RC + 2× JSumo Core + ruedas SLT20 33×20 mm. Carcasa propia.",
+        "source": "BOM Exacto · MDF",
+        "desc": "BOM 100% documentado: MDF 5.5 mm corte láser, PIC16F877A + 4 MHz, TB6612FNG, XL6009 (8V boost), L7805, 2× JSumo Core 6V 400RPM, SLT20 33×20, 3× QTR-1RC, HC-05.",
+        "hw_summary": "PIC16F877A + 4MHz · TB6612FNG · 2S+XL6009 8V+L7805 · 2× Core 6V 400RPM · SLT20 Ø33×20 · 3× QTR-1RC · HC-05",
+        "fidelity_note": "Todos los componentes y potencias verificados del README/fotos/DXF; geometría 3D reconstruida fiel a fotos MDF 5.5 mm.",
         "glb": "./assets/manuel_robosumo_body.glb",
         "thumb": "./assets/thumb_manuel_robosumo.png",
         "num_motors": 2,
@@ -471,21 +506,26 @@ ROBOT_SPECS = {
         "default_ballast_g": 18.0,
         "body_g": 430.0,
         "wings_g": 0.0,
-        "default_motor": "jsumo_core",
+        "default_motor": "jsumo_core_6v4",
+        "default_driver": "tb6612_single",
+        "default_battery": "lipo_2s_xl6009",
+        "default_ramp_ms": 0.0,
         "default_compound": "silicone_20a",
         "axles": [[-0.017, +1], [-0.017, -1]],
         "accent": "#0284c7",
-        "stats": {"traccion": 90, "empuje": 91, "velocidad": 92, "estabilidad": 90, "eficiencia": 78},
+        "stats": {"traccion": 90, "empuje": 89, "velocidad": 90, "estabilidad": 88, "eficiencia": 72},
     },
     "soldado_raso": {
-        "label": "Soldado Raso · ToF",
+        "label": "Soldado Raso · 3×ToF",
         "short": "Soldado",
         "category": "comunidad",
         "asset_kind": "Perfil FW/Docs",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/mastromauro/SoldadoRaso",
-        "source": "Perfil FW · 3×ToF",
-        "desc": "Perfil FW/Docs (500 g auto): ESP32 + Bluepad32 + 3× VL53L0X ToF + 2× QRE1113 + N20 Metal. Carcasa propia.",
+        "source": "FW · 3× VL53L0X",
+        "desc": "500 g auto: ESP32 + Bluepad32 + 3× VL53L0X ToF (0x30/31/32, XSHUT 25/33/32) + 2× QRE1113. Motores/driver/batería no publicados (estimado calibrable).",
+        "hw_summary": "ESP32 (Bluepad32) · 3× VL53L0X ToF · 2× QRE1113 · TB6612* · 2S LiPo* · 2× N20 Metal* (*no en repo)",
+        "fidelity_note": "Sensores VL53L0X/QRE1113 y MCU verificados en sketches; tren motriz no publicado (estimado calibrable).",
         "glb": "./assets/soldado_raso_body.glb",
         "thumb": "./assets/thumb_soldado_raso.png",
         "num_motors": 2,
@@ -499,6 +539,9 @@ ROBOT_SPECS = {
         "body_g": 432.0,
         "wings_g": 0.0,
         "default_motor": "n20_metal",
+        "default_driver": "tb6612_single",
+        "default_battery": "lipo_80",
+        "default_ramp_ms": 0.0,
         "default_compound": "silicone_20a",
         "axles": [[-0.018, +1], [-0.018, -1]],
         "accent": "#84cc16",
@@ -511,8 +554,10 @@ ROBOT_SPECS = {
         "asset_kind": "Perfil FW/Docs",
         "license": "Sin licencia explícita",
         "repo_url": "https://github.com/MinervaBots/ZePequeno",
-        "source": "Perfil FW · Minerva",
-        "desc": "Perfil FW/Docs (MinervaBots Winter XIII): 500 g cuña baja, FSM arco-búsqueda y borde + N20 Metal. Carcasa propia.",
+        "source": "FW · MinervaBots",
+        "desc": "MinervaBots Winter XIII: 2× IR + 2× sensores borde + DIP-4 estrategias + LED + botón ON. constants.h: maxPWM=255, backPWM=150, arcPWM=80.",
+        "hw_summary": "MCU (Teensy/AVR) · 2× IR · 2× Borde · DIP-4 · TB6612* · 2S LiPo* · 2× N20* (*propietario)",
+        "fidelity_note": "Sensores, DIP-4 y perfil PWM/rampa extraídos de constants.h; tren motriz real de MinervaBots es privado (estimado calibrable).",
         "glb": "./assets/ze_pequeno_body.glb",
         "thumb": "./assets/thumb_ze_pequeno.png",
         "num_motors": 2,
@@ -526,6 +571,9 @@ ROBOT_SPECS = {
         "body_g": 432.0,
         "wings_g": 0.0,
         "default_motor": "n20_metal",
+        "default_driver": "tb6612_single",
+        "default_battery": "lipo_80",
+        "default_ramp_ms": 140.0,
         "default_compound": "silicone_20a",
         "axles": [[-0.017, +1], [-0.017, -1]],
         "accent": "#eab308",
@@ -538,8 +586,10 @@ ROBOT_SPECS = {
         "asset_kind": "Perfil FW/Docs",
         "license": "MIT",
         "repo_url": "https://github.com/Raiden-Team/mini-Kaisei-BluePill-legacy",
-        "source": "Perfil FW · MIT",
-        "desc": "Perfil FW/Docs (MIT, Robochallenge BR 2024 / RSM 2025): STM32 BluePill, bandera, JSumo Core y cuña ultrabaja. Carcasa propia.",
+        "source": "FW MIT · 9 Sensores",
+        "desc": "Raiden Team (MIT, Robochallenge BR 2024 / RSM 2025): STM32F103 BluePill, TIM1 4ch PWM (0–1000), 9× dist + 4× línea + IR + bandera servo (TIM3).",
+        "hw_summary": "STM32F103 BluePill · 2× DRV8871* · 9× Dist + 4× Línea + IR + Bandera Servo · 2S LiPo* · 2× Core* (*propietario)",
+        "fidelity_note": "MCU, 9 sensores, 4 líneas, TIM1/TIM3 y bandera verificados (MIT); motores/batería/puente exactos son privados.",
         "glb": "./assets/mini_kaisei_body.glb",
         "thumb": "./assets/thumb_mini_kaisei.png",
         "num_motors": 2,
@@ -553,10 +603,13 @@ ROBOT_SPECS = {
         "body_g": 430.0,
         "wings_g": 0.0,
         "default_motor": "jsumo_core",
+        "default_driver": "drv8871_dual",
+        "default_battery": "lipo_80",
+        "default_ramp_ms": 0.0,
         "default_compound": "silicone_15a",
         "axles": [[-0.018, +1], [-0.018, -1]],
         "accent": "#dc2626",
-        "stats": {"traccion": 94, "empuje": 93, "velocidad": 92, "estabilidad": 94, "eficiencia": 80},
+        "stats": {"traccion": 94, "empuje": 93, "velocidad": 92, "estabilidad": 94, "eficiencia": 84},
     },
 }
 
@@ -569,6 +622,7 @@ class RobotCfg:
     wheel_w_mm: float = 14.5
     ballast_g: float = 11.0
     motor: str = "tt_1_48"
+    driver: str = "tb6612_single"
     battery: str = "lipo_80"
     buck: str = "MP1584EN"
     c_bulk_uf: float = 1000.0
@@ -607,6 +661,7 @@ class RobotCfg:
 
 def make_cfg_for_archetype(archetype: str) -> RobotCfg:
     sp = ROBOT_SPECS[archetype]
+    def_drv = sp.get("default_driver") or ("tb6612_parallel" if sp.get("parallel_tb_ch") else "tb6612_single")
     return RobotCfg(
         archetype=archetype,
         compound=sp["default_compound"],
@@ -614,10 +669,11 @@ def make_cfg_for_archetype(archetype: str) -> RobotCfg:
         wheel_w_mm=sp["base_wheel_w_mm"],
         ballast_g=sp["default_ballast_g"],
         motor=sp["default_motor"],
-        battery="lipo_80",
+        driver=def_drv,
+        battery=sp.get("default_battery", "lipo_80"),
         buck="MP1584EN",
         c_bulk_uf=1000.0,
-        ramp_ms=180.0,
+        ramp_ms=float(sp.get("default_ramp_ms", 180.0)),
         ai_style="flank",
     )
 
@@ -638,6 +694,8 @@ def apply_cfg_dict(cfg: RobotCfg, d: dict) -> None:
         cfg.ballast_g = float(np.clip(float(d["ballast_g"]), 0.0, 40.0))
     if d.get("motor") in MOTOR_PRESETS:
         cfg.motor = d["motor"]
+    if d.get("driver") in DRIVER_PRESETS:
+        cfg.driver = d["driver"]
     if d.get("battery") in BATTERY_PRESETS:
         cfg.battery = d["battery"]
     if d.get("buck") in ("MP1584EN", "LM2596"):
@@ -690,12 +748,14 @@ class ElecState:
         sp = cfg.spec()
         n_mot = sp["num_motors"]
         mp = MOTOR_PRESETS[cfg.motor]
+        dp = DRIVER_PRESETS.get(cfg.driver, DRIVER_PRESETS["tb6612_parallel" if sp["parallel_tb_ch"] else "tb6612_single"])
         bp = BATTERY_PRESETS[cfg.battery]
         r_a_eff = cfg.r_a_override if cfg.r_a_override > 0.05 else mp["r_a"]
         r_bat_eff = cfg.r_bat_override if cfg.r_bat_override > 0.005 else bp["r_bat"]
-        r_drv = 0.25 if sp["parallel_tb_ch"] else 0.50
+        r_drv = dp["r_drv"]
+        v_drv_drop = dp["v_drop"]
         r_branch = r_a_eff + r_drv
-        r_sup = r_bat_eff + 0.040 + 0.0235
+        r_sup = r_bat_eff + dp["r_prot"]
         eff_buck, v_drop_buck = (0.82, 1.50) if cfg.buck == "LM2596" else (0.88, 1.00)
 
         if cfg.ramp_ms > 1.0:
@@ -707,9 +767,9 @@ class ElecState:
         else:
             self.cmd_filt = np.clip(pwm_cmd, -1.0, 1.0)
 
-        if self.t_tb >= 155.0:
+        if self.t_tb >= dp["t_shut"]:
             self.tb_shutdown = True
-        elif self.t_tb <= 130.0:
+        elif self.t_tb <= dp["t_shut"] - 25.0:
             self.tb_shutdown = False
         pwm_eff = np.zeros(n_mot) if self.tb_shutdown else self.cmd_filt
 
@@ -728,7 +788,7 @@ class ElecState:
         p5 = 5.0 * i_esp
         e_b = mp["k_e"] * omega_m
         v_oc = bp["v_oc"]
-        v_br = mp["v_brush"]
+        v_br = mp["v_brush"] + v_drv_drop
 
         i_m = self.i_m
         v_p = self.v_prot
@@ -768,26 +828,27 @@ class ElecState:
         self.i_bat = max(0.0, (v_oc - v_p) * g_sup)
         self.v_esp_5v = max(0.0, v_c2 - 0.35)
 
-        p_mos_each = ((0.5 * self.i_bat) ** 2) * 0.047
+        p_mos_each = ((0.5 * self.i_bat) ** 2) * (0.047 if dp["r_prot"] > 0.03 else 0.010)
         self.t_mos += dt * (p_mos_each - (self.t_mos - 25.0) / 125.0) / 0.15
-        if sp["parallel_tb_ch"]:
-            p_tb_ic = float(np.max(i_m ** 2) * 0.25)
+        p_drv_m = (i_m ** 2) * r_drv + np.abs(i_m) * v_drv_drop
+        if cfg.driver == "tb6612_parallel":
+            p_tb_ic = float(np.max(p_drv_m))
         elif n_mot == 4:
-            p_tb_ic = max(float(np.sum(i_m[:2] ** 2) * 0.50), float(np.sum(i_m[2:] ** 2) * 0.50))
+            p_tb_ic = max(float(np.sum(p_drv_m[:2])), float(np.sum(p_drv_m[2:])))
         else:
-            p_tb_ic = float(np.sum(i_m ** 2) * 0.50)
-        self.t_tb += dt * (p_tb_ic - (self.t_tb - 25.0) / 65.0) / 0.35
+            p_tb_ic = float(np.sum(p_drv_m))
+        self.t_tb += dt * (p_tb_ic - (self.t_tb - 25.0) / dp["r_th"]) / 0.35
         p_mot = float(np.max(i_m ** 2) * r_a_eff)
         self.t_mot += dt * (p_mot - (self.t_mot - 25.0) / 18.0) / 12.0
 
         tau = mp["eta"] * mp["k_e"] * i_m
         tau_max_nm = float(np.max(np.abs(tau)))
         i_mot_max = float(np.max(np.abs(i_m)))
-        i_ch_max = i_mot_max * (0.5 if sp["parallel_tb_ch"] else 1.0)
+        i_ch_max = i_mot_max * (0.5 if cfg.driver == "tb6612_parallel" else 1.0)
         rpm_avg = float(np.mean(np.abs(omega_m)) * 60.0 / (2.0 * math.pi))
 
         self.brownout_alarm = self.v_esp_5v < 4.00
-        self.overcurrent_alarm = self.i_bat > 8.00
+        self.overcurrent_alarm = self.i_bat > dp["i_bus_max"]
         self.gear_strip_alarm = tau_max_nm > mp["strip_nm"]
 
         return tau, {
@@ -797,6 +858,8 @@ class ElecState:
             "i_bat": round(self.i_bat, 2),
             "i_mot": round(i_mot_max, 2),
             "i_tb_ch": round(i_ch_max, 2),
+            "driver_short": dp["short"],
+            "driver_t_shut": round(dp["t_shut"], 0),
             "power_w": round(self.v_prot * self.i_bat, 1),
             "rpm": round(rpm_avg, 0),
             "tau_kgcm": round(tau_max_nm * 100.0 / 9.81, 2),
@@ -1322,7 +1385,7 @@ def start_http_server(http_port: int = HTTP_PORT, ws_port: int = WS_PORT) -> soc
                 body = json.dumps({
                     "ok": True,
                     "app": "Mini-Sumo-3D-Lab",
-                    "version": "3.8.0",
+                    "version": "3.9.0",
                     "http_port": http_port,
                     "ws_port": ws_port,
                     "sys_hw": SYS_HW,
@@ -1390,6 +1453,7 @@ async def main(http_port: int = HTTP_PORT, ws_port: int = WS_PORT, stop_event: t
                 "archetypes": ROBOT_SPECS,
                 "compounds": TIRE_COMPOUNDS,
                 "motors": MOTOR_PRESETS,
+                "drivers": DRIVER_PRESETS,
                 "batteries": BATTERY_PRESETS,
                 "initial": {"p1": engine.cfg1.__dict__, "p2": engine.cfg2.__dict__},
                 "score": engine.score,

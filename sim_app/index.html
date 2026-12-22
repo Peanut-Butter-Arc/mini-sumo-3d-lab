@@ -6,8 +6,8 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
-  <title>Mini-Sumo 3D Lab v3.8 — 15 Robots (DELTA APEX GT3 + 8 Comunidad GitHub)</title>
-  <link rel="stylesheet" href="style.css?v=20261222_v18">
+  <title>Mini-Sumo 3D Lab v3.9 — Potencias y Componentes Fieles (15 Robots)</title>
+  <link rel="stylesheet" href="style.css?v=20261222_v19">
 </head>
 <body>
   <header class="topbar">
@@ -91,12 +91,16 @@
             <select id="cfg-motor" class="input"></select>
           </div>
           <div>
-            <label>Batería</label>
-            <select id="cfg-battery" class="input"></select>
+            <label>Driver / Puente H</label>
+            <select id="cfg-driver" class="input"></select>
           </div>
         </div>
 
         <div class="grid2">
+          <div>
+            <label>Batería</label>
+            <select id="cfg-battery" class="input"></select>
+          </div>
           <div>
             <label>Regulador Buck</label>
             <select id="cfg-buck" class="input">
@@ -104,6 +108,9 @@
               <option value="LM2596">LM2596</option>
             </select>
           </div>
+        </div>
+
+        <div class="grid2">
           <div>
             <label>C_BULK1 (µF)</label>
             <select id="cfg-cbulk" class="input">
@@ -112,9 +119,6 @@
               <option value="0">0 µF (Sin cap)</option>
             </select>
           </div>
-        </div>
-
-        <div class="grid2">
           <div>
             <label>Estrategia IA</label>
             <select id="cfg-ai" class="input">
@@ -123,11 +127,10 @@
               <option value="evade">Defensivo / Esquiva</option>
             </select>
           </div>
-          <div>
-            <label>Rampa ESP32: <strong id="lbl-ramp">180 ms</strong></label>
-            <input id="cfg-ramp" type="range" min="0" max="300" step="20" value="180">
-          </div>
         </div>
+
+        <label>Rampa PWM: <strong id="lbl-ramp">180 ms</strong></label>
+        <input id="cfg-ramp" type="range" min="0" max="300" step="20" value="180">
 
         <div class="legal-row">
           <span id="badge-width" class="pill good">Ancho: --</span>
@@ -278,7 +281,7 @@
           <div><span>Torque</span><strong id="p1-tau">-- kg·cm</strong></div>
           <div><span>Vel. / Slip</span><strong id="p1-spd">--</strong></div>
           <div><span>RPM rueda</span><strong id="p1-rpm">--</strong></div>
-          <div><span>T° TB6612</span><strong id="p1-ttb">-- °C</strong></div>
+          <div><span id="p1-drv-lbl">T° Driver</span><strong id="p1-ttb">-- °C</strong></div>
           <div><span>T° AO3401</span><strong id="p1-tmos">-- °C</strong></div>
         </div>
         <div id="p1-faults" class="fault-list"></div>
@@ -298,7 +301,7 @@
           <div><span>Torque</span><strong id="p2-tau">-- kg·cm</strong></div>
           <div><span>Vel. / Slip</span><strong id="p2-spd">--</strong></div>
           <div><span>RPM rueda</span><strong id="p2-rpm">--</strong></div>
-          <div><span>T° TB6612</span><strong id="p2-ttb">-- °C</strong></div>
+          <div><span id="p2-drv-lbl">T° Driver</span><strong id="p2-ttb">-- °C</strong></div>
           <div><span>T° AO3401</span><strong id="p2-tmos">-- °C</strong></div>
         </div>
         <div id="p2-faults" class="fault-list"></div>
@@ -320,6 +323,6 @@
     </aside>
   </main>
 
-  <script type="module" src="app.js?v=20261222_v18"></script>
+  <script type="module" src="app.js?v=20261222_v19"></script>
 </body>
 </html>
