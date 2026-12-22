@@ -156,6 +156,7 @@ ROBOT_SPECS = {
         "base_wheel_g": 10.5,
         "default_ballast_g": 11.0,
         "body_g": 412.0,
+        "wings_g": 0.0,
         "default_motor": "tt_1_48",
         "default_compound": "silicone_15a",
         "axles": [[0.0213, +1], [-0.0217, +1], [0.0213, -1], [-0.0217, -1]],
@@ -257,7 +258,8 @@ ROBOT_SPECS = {
         "base_blade_gap_mm": 0.00,
         "base_wheel_g": 12.0,
         "default_ballast_g": 20.0,
-        "body_g": 434.0,
+        "body_g": (V3_ALAS_META["target_body_g"] if V3_ALAS_META else 399.7),
+        "wings_g": (V3_ALAS_META.get("wings_total_g", 0.0) if V3_ALAS_META else 34.3),
         "default_motor": "tt_1_48",
         "default_compound": "silicone_15a",
         "axles": [[-0.0190, +1], [-0.0190, -1]],
@@ -268,7 +270,7 @@ ROBOT_SPECS = {
         "label": "V3 · Brazos Arriba",
         "short": "V3 Arriba",
         "source": "PCB V2 + MG90S",
-        "desc": "Brazos verticales (152 mm), Ø32 mm + silicón 15A, filo 0.00 mm y 60 g acero frontal.",
+        "desc": "Alas ligeras (24 g, -11 mm, -5.5 mm atrás), 52 g frente + 36 g atrás, 498 g exactos.",
         "glb": "./assets/v3_2wd_arriba_body.glb",
         "wing_r_glb": "./assets/v3_2wd_arriba_wing_r.glb",
         "wing_l_glb": "./assets/v3_2wd_arriba_wing_l.glb",
@@ -285,7 +287,8 @@ ROBOT_SPECS = {
         "base_blade_gap_mm": 0.00,
         "base_wheel_g": 12.0,
         "default_ballast_g": 20.0,
-        "body_g": 434.0,
+        "body_g": (V3_ARRIBA_META["target_body_g"] if V3_ARRIBA_META else 410.0),
+        "wings_g": (V3_ARRIBA_META.get("wings_total_g", 0.0) if V3_ARRIBA_META else 24.0),
         "default_motor": "tt_1_48",
         "default_compound": "silicone_15a",
         "axles": [[-0.0200, +1], [-0.0200, -1]],
@@ -313,7 +316,8 @@ ROBOT_SPECS = {
         "base_blade_gap_mm": 0.00,
         "base_wheel_g": 10.5,
         "default_ballast_g": 11.0,
-        "body_g": 412.0,
+        "body_g": (V3_GARRAS_META["target_body_g"] if V3_GARRAS_META else 399.5),
+        "wings_g": (V3_GARRAS_META.get("wings_total_g", 0.0) if V3_GARRAS_META else 12.5),
         "default_motor": "tt_1_48",
         "default_compound": "silicone_15a",
         "axles": [[0.0213, +1], [-0.0217, +1], [0.0213, -1], [-0.0217, -1]],
@@ -364,7 +368,7 @@ class RobotCfg:
 
     def total_mass_g(self) -> float:
         sp = self.spec()
-        return sp["body_g"] * self.mass_scale + sp["num_motors"] * self.wheel_mass_g()
+        return (sp["body_g"] + sp.get("wings_g", 0.0)) * self.mass_scale + sp["num_motors"] * self.wheel_mass_g()
 
 
 def make_cfg_for_archetype(archetype: str) -> RobotCfg:
@@ -751,7 +755,7 @@ def build_xml(c1: RobotCfg, c2: RobotCfg, mode: str = "auto") -> str:
 # ── SIMULATOR ENGINE ─────────────────────────────────────────────────────
 class SumoSimEngine:
     def __init__(self):
-        self.cfg1 = make_cfg_for_archetype("v3_2wd_limpio" if V3_LIMPIO_META else "mark84")
+        self.cfg1 = make_cfg_for_archetype("v3_2wd_arriba" if V3_ARRIBA_META else "mark84")
         self.cfg2 = make_cfg_for_archetype("mark84")
         self.mode = "auto"      # auto | manual_p1 | manual_p2 | pvp | solo_p1
         self.paused = False
@@ -1083,7 +1087,7 @@ def start_http_server(http_port: int = HTTP_PORT, ws_port: int = WS_PORT) -> soc
                 body = json.dumps({
                     "ok": True,
                     "app": "Mini-Sumo-3D-Lab",
-                    "version": "3.4.0",
+                    "version": "3.4.1",
                     "http_port": http_port,
                     "ws_port": ws_port,
                     "sys_hw": SYS_HW,

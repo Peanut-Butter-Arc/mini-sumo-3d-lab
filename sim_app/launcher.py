@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Windows Desktop Launcher for Mini-Sumo 3D Lab v3.4.0.
+Standalone Windows Desktop Launcher for Mini-Sumo 3D Lab v3.4.1.
 - Zero Python required when frozen with PyInstaller.
 - Zero hangs: waits for `/health` == 200 before opening the UI window.
 - Hardware-accelerated GPU window via Edge/Chrome `--app=` mode with high-performance
@@ -25,6 +25,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
+APP_VERSION = "3.4.1"
 LOG_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MiniSumo3DLab"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = LOG_DIR / "launcher.log"
@@ -70,8 +71,8 @@ def _probe_existing_app(http_port: int = 8765) -> dict | None:
     return None
 
 
-def _pick_ports() -> tuple[int, int]:
-    if _port_free(8765) and _port_free(8766):
+def _pick_ports(allow_default: bool = True) -> tuple[int, int]:
+    if allow_default and _port_free(8765) and _port_free(8766):
         return (8765, 8766)
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s1, socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s2:
         s1.bind(("127.0.0.1", 0))
@@ -121,7 +122,7 @@ def _open_app_window(url: str) -> subprocess.Popen | None:
 
 
 def main() -> None:
-    _log("=== Mini-Sumo 3D Lab v3.4.0 starting ===")
+    _log(f"=== Mini-Sumo 3D Lab v{APP_VERSION} starting ===")
     if sys.platform == "win32":
         try:
             import ctypes
@@ -138,17 +139,19 @@ def main() -> None:
         return
 
     existing = _probe_existing_app(8765)
-    if existing:
+    if existing and existing.get("version") == APP_VERSION:
         hp = int(existing.get("http_port", 8765))
         wp = int(existing.get("ws_port", 8766))
-        url = f"http://127.0.0.1:{hp}/?v=12&ws={wp}"
-        _log(f"Reusing existing backend at {url}")
+        url = f"http://127.0.0.1:{hp}/?v=13&ws={wp}"
+        _log(f"Reusing existing v{APP_VERSION} backend at {url}")
         proc = _open_app_window(url)
         if proc:
             proc.wait()
         return
 
-    http_port, ws_port = _pick_ports()
+    if existing:
+        _log(f"Detected older backend v{existing.get('version')} on :8765 — spawning isolated v{APP_VERSION} ports.")
+    http_port, ws_port = _pick_ports(allow_default=(existing is None))
     stop_evt = threading.Event()
     srv_err: list[str] = []
 
@@ -179,7 +182,7 @@ def main() -> None:
         _msgbox("Mini-Sumo 3D Lab — Error", f"El servidor local no respondió:\n{detail[:600]}\n\nLog: {LOG_FILE}")
         return
 
-    url = f"http://127.0.0.1:{http_port}/?v=12&ws={ws_port}"
+    url = f"http://127.0.0.1:{http_port}/?v=13&ws={ws_port}"
     proc = _open_app_window(url)
     try:
         # Keep backend alive while app window runs OR while any WebSocket client is connected!

@@ -1,7 +1,7 @@
 {
   "source": "cad_v2_2wd/sumo_2wd_minisumo_v2.py (Build123d B-Rep)",
   "y_com_mm": 38.159,
-  "target_body_g": 434.0,
+  "target_body_g": 434.02,
   "raw_brep_est_g": 281.8,
   "mass_scale_factor": 1.562,
   "scaled_body_sum_g": 440.05,
@@ -196,8 +196,10 @@
       "file": "assets/v2_col/v2_col_nose_ballast.stl"
     }
   },
+  "wings_total_g": 0,
   "shift_z_mm": -2.5,
   "nose_ballast_g": 65.0,
+  "rear_ballast_g": 0.0,
   "base_wheel_d_mm": 32.0,
   "base_wheel_w_mm": 17.5,
   "pivot_r_m": null,

@@ -1,7 +1,7 @@
 {
   "source": "cad_v3_2wd_brazos_arriba/sumo_2wd_v3_brazos_arriba.py (Build123d B-Rep)",
   "y_com_mm": 40.5,
-  "target_body_g": 434.0,
+  "target_body_g": 410.01,
   "raw_brep_est_g": 339.3,
   "mass_scale_factor": 1.302,
   "scaled_body_sum_g": 442.04,
@@ -28,7 +28,7 @@
       "raw_mass_g": 2.17,
       "tris": 28,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_00_chassis.stl",
-      "mass_g": 3.03
+      "mass_g": 2.61
     },
     "v3_2wd_arriba_col_01_chassis": {
       "label": "chassis_2wd_v3_arriba",
@@ -39,7 +39,7 @@
       "raw_mass_g": 66.59,
       "tris": 40,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_01_chassis.stl",
-      "mass_g": 92.97
+      "mass_g": 80.05
     },
     "v3_2wd_arriba_col_02_blade": {
       "label": "front_blade_v3_arriba",
@@ -50,7 +50,7 @@
       "raw_mass_g": 9.21,
       "tris": 40,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_02_blade.stl",
-      "mass_g": 12.86
+      "mass_g": 11.08
     },
     "v3_2wd_arriba_col_03_blade": {
       "label": "steel_blade_edge",
@@ -61,7 +61,7 @@
       "raw_mass_g": 8.83,
       "tris": 34,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_03_blade.stl",
-      "mass_g": 12.33
+      "mass_g": 10.61
     },
     "v3_2wd_arriba_col_04_motor": {
       "label": "tt_motor_rl",
@@ -72,7 +72,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_04_motor.stl",
-      "mass_g": 61.93
+      "mass_g": 53.32
     },
     "v3_2wd_arriba_col_05_motor": {
       "label": "tt_motor_rr",
@@ -83,7 +83,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_05_motor.stl",
-      "mass_g": 61.93
+      "mass_g": 53.32
     },
     "v3_2wd_arriba_col_06_battery": {
       "label": "lipo_2s",
@@ -94,7 +94,7 @@
       "raw_mass_g": 55.73,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_06_battery.stl",
-      "mass_g": 77.82
+      "mass_g": 67.0
     },
     "v3_2wd_arriba_col_07_pcb": {
       "label": "pcb_v2_fr4_base",
@@ -105,7 +105,7 @@
       "raw_mass_g": 9.91,
       "tris": 230,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_07_pcb.stl",
-      "mass_g": 13.84
+      "mass_g": 11.92
     },
     "v3_2wd_arriba_col_08_pcb": {
       "label": "pcb_v2_esp32_pcb",
@@ -116,7 +116,7 @@
       "raw_mass_g": 0.9,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_08_pcb.stl",
-      "mass_g": 1.25
+      "mass_g": 1.08
     },
     "v3_2wd_arriba_col_09_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -127,7 +127,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_09_pcb.stl",
-      "mass_g": 1.29
+      "mass_g": 1.11
     },
     "v3_2wd_arriba_col_10_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -138,7 +138,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_10_pcb.stl",
-      "mass_g": 1.29
+      "mass_g": 1.11
     },
     "v3_2wd_arriba_col_11_pcb": {
       "label": "pcb_v2_jbat_body",
@@ -149,7 +149,7 @@
       "raw_mass_g": 1.15,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_11_pcb.stl",
-      "mass_g": 1.61
+      "mass_g": 1.38
     },
     "v3_2wd_arriba_col_12_pcb": {
       "label": "pcb_v2_mp1584_pcb",
@@ -160,7 +160,7 @@
       "raw_mass_g": 1.11,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_12_pcb.stl",
-      "mass_g": 1.55
+      "mass_g": 1.34
     },
     "v3_2wd_arriba_col_13_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -171,7 +171,7 @@
       "raw_mass_g": 2.02,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_13_pcb.stl",
-      "mass_g": 2.82
+      "mass_g": 2.43
     },
     "v3_2wd_arriba_col_14_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -182,7 +182,7 @@
       "raw_mass_g": 2.02,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_14_pcb.stl",
-      "mass_g": 2.82
+      "mass_g": 2.43
     },
     "v3_2wd_arriba_col_15_motor": {
       "label": "mg90s_overhead",
@@ -193,7 +193,7 @@
       "raw_mass_g": 11.58,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_15_motor.stl",
-      "mass_g": 16.17
+      "mass_g": 13.92
     },
     "v3_2wd_arriba_col_16_motor": {
       "label": "mg90s_overhead",
@@ -204,7 +204,7 @@
       "raw_mass_g": 1.83,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_16_motor.stl",
-      "mass_g": 2.55
+      "mass_g": 2.2
     },
     "v3_2wd_arriba_col_17_motor": {
       "label": "mg90s_overhead",
@@ -215,7 +215,7 @@
       "raw_mass_g": 0.81,
       "tris": 176,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_17_motor.stl",
-      "mass_g": 1.14
+      "mass_g": 0.98
     },
     "v3_2wd_arriba_col_18_motor": {
       "label": "gear_1_12t",
@@ -226,7 +226,7 @@
       "raw_mass_g": 0.86,
       "tris": 182,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_18_motor.stl",
-      "mass_g": 1.2
+      "mass_g": 1.03
     },
     "v3_2wd_arriba_col_19_motor": {
       "label": "gear_2_12t",
@@ -237,7 +237,7 @@
       "raw_mass_g": 0.86,
       "tris": 182,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_19_motor.stl",
-      "mass_g": 1.2
+      "mass_g": 1.03
     },
     "v3_2wd_arriba_col_20_motor": {
       "label": "gear_3_12t",
@@ -248,7 +248,7 @@
       "raw_mass_g": 0.86,
       "tris": 182,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_20_motor.stl",
-      "mass_g": 1.2
+      "mass_g": 1.03
     },
     "v3_2wd_arriba_col_21_motor": {
       "label": "gear_4_12t",
@@ -259,7 +259,7 @@
       "raw_mass_g": 0.86,
       "tris": 182,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_21_motor.stl",
-      "mass_g": 1.2
+      "mass_g": 1.03
     },
     "v3_2wd_arriba_col_22_weapon": {
       "label": "arm_up_left_v3",
@@ -270,7 +270,7 @@
       "raw_mass_g": 3.2,
       "tris": 20,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_22_weapon.stl",
-      "mass_g": 4.17
+      "mass_g": 3.5
     },
     "v3_2wd_arriba_col_23_blade": {
       "label": "blade_side_left_v3",
@@ -281,7 +281,7 @@
       "raw_mass_g": 32.56,
       "tris": 20,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_23_blade.stl",
-      "mass_g": 42.41
+      "mass_g": 8.5
     },
     "v3_2wd_arriba_col_24_weapon": {
       "label": "arm_up_right_v3",
@@ -292,7 +292,7 @@
       "raw_mass_g": 3.2,
       "tris": 20,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_24_weapon.stl",
-      "mass_g": 4.17
+      "mass_g": 3.5
     },
     "v3_2wd_arriba_col_25_blade": {
       "label": "blade_side_right_v3",
@@ -303,20 +303,31 @@
       "raw_mass_g": 32.56,
       "tris": 20,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_25_blade.stl",
-      "mass_g": 42.41
+      "mass_g": 8.5
     },
     "v3_2wd_arriba_col_nose_ballast": {
       "label": "steel_nose_ballast",
       "group": "body",
       "category": "ballast",
       "friction": "0.18 0.002 0.0002",
-      "mass_g": 60.0,
+      "mass_g": 52.0,
       "tris": 12,
       "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_nose_ballast.stl"
+    },
+    "v3_2wd_arriba_col_rear_ballast": {
+      "label": "steel_rear_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "mass_g": 36.0,
+      "tris": 12,
+      "file": "assets/v3_2wd_arriba_col/v3_2wd_arriba_col_rear_ballast.stl"
     }
   },
+  "wings_total_g": 24.0,
   "shift_z_mm": -2.5,
-  "nose_ballast_g": 60.0,
+  "nose_ballast_g": 52.0,
+  "rear_ballast_g": 36.0,
   "base_wheel_d_mm": 32.0,
   "base_wheel_w_mm": 17.5
 }

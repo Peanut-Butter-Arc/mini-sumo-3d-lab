@@ -175,8 +175,10 @@
       "file": "assets/v3_2wd_limpio_col/v3_2wd_limpio_col_nose_ballast.stl"
     }
   },
+  "wings_total_g": 0,
   "shift_z_mm": -2.5,
   "nose_ballast_g": 72.0,
+  "rear_ballast_g": 0.0,
   "base_wheel_d_mm": 32.0,
   "base_wheel_w_mm": 17.5
 }

@@ -1,7 +1,7 @@
 {
   "source": "cad_v3_2wd_alas/sumo_2wd_v3_alas.py (Build123d B-Rep)",
   "y_com_mm": 39.5,
-  "target_body_g": 434.0,
+  "target_body_g": 399.71,
   "raw_brep_est_g": 282.1,
   "mass_scale_factor": 1.553,
   "scaled_body_sum_g": 437.99,
@@ -28,7 +28,7 @@
       "raw_mass_g": 65.26,
       "tris": 44,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_00_chassis.stl",
-      "mass_g": 93.39
+      "mass_g": 83.77
     },
     "v3_2wd_alas_col_01_blade": {
       "label": "front_blade_v3",
@@ -39,7 +39,7 @@
       "raw_mass_g": 9.21,
       "tris": 40,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_01_blade.stl",
-      "mass_g": 13.18
+      "mass_g": 11.82
     },
     "v3_2wd_alas_col_02_blade": {
       "label": "steel_blade_edge",
@@ -50,7 +50,7 @@
       "raw_mass_g": 8.83,
       "tris": 34,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_02_blade.stl",
-      "mass_g": 12.63
+      "mass_g": 11.33
     },
     "v3_2wd_alas_col_03_motor": {
       "label": "tt_motor_rl",
@@ -61,7 +61,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_03_motor.stl",
-      "mass_g": 63.47
+      "mass_g": 56.93
     },
     "v3_2wd_alas_col_04_motor": {
       "label": "tt_motor_rr",
@@ -72,7 +72,7 @@
       "raw_mass_g": 44.35,
       "tris": 240,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_04_motor.stl",
-      "mass_g": 63.47
+      "mass_g": 56.93
     },
     "v3_2wd_alas_col_05_battery": {
       "label": "lipo_2s",
@@ -83,7 +83,7 @@
       "raw_mass_g": 55.73,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_05_battery.stl",
-      "mass_g": 79.75
+      "mass_g": 71.54
     },
     "v3_2wd_alas_col_06_pcb": {
       "label": "pcb_v2_fr4_base",
@@ -94,7 +94,7 @@
       "raw_mass_g": 9.91,
       "tris": 220,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_06_pcb.stl",
-      "mass_g": 14.18
+      "mass_g": 12.72
     },
     "v3_2wd_alas_col_07_pcb": {
       "label": "pcb_v2_esp32_pcb",
@@ -105,7 +105,7 @@
       "raw_mass_g": 0.9,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_07_pcb.stl",
-      "mass_g": 1.29
+      "mass_g": 1.16
     },
     "v3_2wd_alas_col_08_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -116,7 +116,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_08_pcb.stl",
-      "mass_g": 1.32
+      "mass_g": 1.18
     },
     "v3_2wd_alas_col_09_pcb": {
       "label": "pcb_v2_tb6612_pcbs",
@@ -127,7 +127,7 @@
       "raw_mass_g": 0.92,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_09_pcb.stl",
-      "mass_g": 1.32
+      "mass_g": 1.18
     },
     "v3_2wd_alas_col_10_pcb": {
       "label": "pcb_v2_jbat_body",
@@ -138,7 +138,7 @@
       "raw_mass_g": 1.15,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_10_pcb.stl",
-      "mass_g": 1.65
+      "mass_g": 1.48
     },
     "v3_2wd_alas_col_11_pcb": {
       "label": "pcb_v2_mp1584_pcb",
@@ -149,7 +149,7 @@
       "raw_mass_g": 1.11,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_11_pcb.stl",
-      "mass_g": 1.59
+      "mass_g": 1.42
     },
     "v3_2wd_alas_col_12_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -160,7 +160,7 @@
       "raw_mass_g": 2.02,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_12_pcb.stl",
-      "mass_g": 2.89
+      "mass_g": 2.6
     },
     "v3_2wd_alas_col_13_pcb": {
       "label": "pcb_v2_cbulk_bodies",
@@ -171,7 +171,7 @@
       "raw_mass_g": 2.02,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_13_pcb.stl",
-      "mass_g": 2.89
+      "mass_g": 2.6
     },
     "v3_2wd_alas_col_14_weapon": {
       "label": "mg90s_wings",
@@ -182,7 +182,7 @@
       "raw_mass_g": 7.76,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_14_weapon.stl",
-      "mass_g": 11.1
+      "mass_g": 9.96
     },
     "v3_2wd_alas_col_15_weapon": {
       "label": "mg90s_wings",
@@ -193,7 +193,7 @@
       "raw_mass_g": 1.23,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_15_weapon.stl",
-      "mass_g": 1.76
+      "mass_g": 1.58
     },
     "v3_2wd_alas_col_16_weapon": {
       "label": "mg90s_wings",
@@ -204,7 +204,7 @@
       "raw_mass_g": 0.8,
       "tris": 176,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_16_weapon.stl",
-      "mass_g": 1.14
+      "mass_g": 1.03
     },
     "v3_2wd_alas_col_17_motor": {
       "label": "gear_1_12t",
@@ -215,7 +215,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_17_motor.stl",
-      "mass_g": 1.24
+      "mass_g": 1.12
     },
     "v3_2wd_alas_col_18_motor": {
       "label": "gear_2_12t",
@@ -226,7 +226,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_18_motor.stl",
-      "mass_g": 1.24
+      "mass_g": 1.12
     },
     "v3_2wd_alas_col_19_motor": {
       "label": "gear_3_12t",
@@ -237,7 +237,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_19_motor.stl",
-      "mass_g": 1.24
+      "mass_g": 1.12
     },
     "v3_2wd_alas_col_20_motor": {
       "label": "gear_4_12t",
@@ -248,7 +248,7 @@
       "raw_mass_g": 0.87,
       "tris": 182,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_20_motor.stl",
-      "mass_g": 1.24
+      "mass_g": 1.12
     },
     "v3_2wd_alas_col_21_weapon": {
       "label": "wing_left_v3",
@@ -277,13 +277,24 @@
       "group": "body",
       "category": "ballast",
       "friction": "0.18 0.002 0.0002",
-      "mass_g": 62.0,
+      "mass_g": 28.0,
       "tris": 12,
       "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_nose_ballast.stl"
+    },
+    "v3_2wd_alas_col_rear_ballast": {
+      "label": "steel_rear_ballast",
+      "group": "body",
+      "category": "ballast",
+      "friction": "0.18 0.002 0.0002",
+      "mass_g": 38.0,
+      "tris": 12,
+      "file": "assets/v3_2wd_alas_col/v3_2wd_alas_col_rear_ballast.stl"
     }
   },
+  "wings_total_g": 34.32,
   "shift_z_mm": -2.5,
-  "nose_ballast_g": 62.0,
+  "nose_ballast_g": 28.0,
+  "rear_ballast_g": 38.0,
   "base_wheel_d_mm": 32.0,
   "base_wheel_w_mm": 17.5
 }
