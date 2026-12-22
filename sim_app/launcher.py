@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Standalone Windows Desktop Launcher for Mini-Sumo 3D Lab v3.4.1.
+Standalone Windows Desktop Launcher for Mini-Sumo 3D Lab v3.5.0.
 - Zero Python required when frozen with PyInstaller.
 - Zero hangs: waits for `/health` == 200 before opening the UI window.
 - Hardware-accelerated GPU window via Edge/Chrome `--app=` mode with high-performance
@@ -25,7 +25,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-APP_VERSION = "3.4.1"
+APP_VERSION = "3.5.0"
 LOG_DIR = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "MiniSumo3DLab"
 LOG_DIR.mkdir(parents=True, exist_ok=True)
 LOG_FILE = LOG_DIR / "launcher.log"
@@ -142,7 +142,7 @@ def main() -> None:
     if existing and existing.get("version") == APP_VERSION:
         hp = int(existing.get("http_port", 8765))
         wp = int(existing.get("ws_port", 8766))
-        url = f"http://127.0.0.1:{hp}/?v=13&ws={wp}"
+        url = f"http://127.0.0.1:{hp}/?v=14&ws={wp}"
         _log(f"Reusing existing v{APP_VERSION} backend at {url}")
         proc = _open_app_window(url)
         if proc:
@@ -182,7 +182,7 @@ def main() -> None:
         _msgbox("Mini-Sumo 3D Lab — Error", f"El servidor local no respondió:\n{detail[:600]}\n\nLog: {LOG_FILE}")
         return
 
-    url = f"http://127.0.0.1:{http_port}/?v=13&ws={ws_port}"
+    url = f"http://127.0.0.1:{http_port}/?v=14&ws={ws_port}"
     proc = _open_app_window(url)
     try:
         # Keep backend alive while app window runs OR while any WebSocket client is connected!
