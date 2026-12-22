@@ -11,8 +11,8 @@ using System.Windows.Forms;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Mini-Sumo 3D Lab Setup")]
-[assembly: AssemblyProduct("Mini-Sumo 3D Lab v3.5.0")]
-[assembly: AssemblyVersion("3.5.0.0")]
+[assembly: AssemblyProduct("Mini-Sumo 3D Lab v3.6.0")]
+[assembly: AssemblyVersion("3.6.0.0")]
 
 namespace MiniSumoSetup
 {
@@ -43,7 +43,7 @@ namespace MiniSumoSetup
 
         public SetupForm()
         {
-            Text = "Mini-Sumo 3D Lab v3.5.0 — Instalador";
+            Text = "Mini-Sumo 3D Lab v3.6.0 — Instalador";
             ClientSize = new Size(540, 368);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
@@ -56,7 +56,7 @@ namespace MiniSumoSetup
             var header = new Panel { Dock = DockStyle.Top, Height = 74, BackColor = Color.FromArgb(18, 25, 35) };
             var lblTitle = new Label
             {
-                Text = "Mini-Sumo 3D Lab v3.5.0",
+                Text = "Mini-Sumo 3D Lab v3.6.0",
                 Font = new Font("Segoe UI", 16f, FontStyle.Bold),
                 ForeColor = Color.FromArgb(20, 184, 166),
                 Location = new Point(22, 14),
@@ -64,7 +64,7 @@ namespace MiniSumoSetup
             };
             var lblSub = new Label
             {
-                Text = "DELTA Anáhuac Qro Stealth · 498 g Reales · MuJoCo 4.2.0 · Xbox",
+                Text = "DELTA APEX (Logo 3D Imprimible · Full Armor) · 498 g · MuJoCo 4.2.0",
                 Font = new Font("Segoe UI", 8.5f),
                 ForeColor = Color.FromArgb(148, 163, 184),
                 Location = new Point(24, 46),
@@ -292,7 +292,7 @@ namespace MiniSumoSetup
                 using (var key = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\MiniSumo3DLab"))
                 {
                     key.SetValue("DisplayName", "Mini-Sumo 3D Lab");
-                    key.SetValue("DisplayVersion", "3.5.0");
+                    key.SetValue("DisplayVersion", "3.6.0");
                     key.SetValue("Publisher", "Peanut-Butter-Arc");
                     key.SetValue("InstallLocation", targetDir);
                     key.SetValue("DisplayIcon", exePath);
@@ -314,7 +314,7 @@ namespace MiniSumoSetup
             scType.InvokeMember("TargetPath", BindingFlags.SetProperty, null, sc, new object[] { targetPath });
             scType.InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, sc, new object[] { workDir });
             scType.InvokeMember("IconLocation", BindingFlags.SetProperty, null, sc, new object[] { targetPath + ",0" });
-            scType.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "Mini-Sumo 3D Lab v3.5.0 (DELTA Anáhuac Qro Stealth · MuJoCo + Xbox)" });
+            scType.InvokeMember("Description", BindingFlags.SetProperty, null, sc, new object[] { "Mini-Sumo 3D Lab v3.6.0 (DELTA APEX Full Armor · Logo 3D + MuJoCo)" });
             scType.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
         }
     }
